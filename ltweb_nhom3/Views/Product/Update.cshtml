@@ -1,0 +1,55 @@
+@model ltweb_nhom3.Models.Product
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Edit Product";
+}
+<h2>Edit Product</h2>
+<form asp-action="Update" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ImageUrl" />
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Price"></label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="textdanger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="CategoryId">Category</label>
+        <select asp-for="CategoryId" asp-items="@ViewBag.Categories"
+                class="form-control"></select>
+    </div>
+    <div class="form-group mb-3">
+        <label for="ImageFile" class="form-label">Product Image (Main)</label>
+        <input type="file" name="ImageFile" id="ImageFile" class="form-control" />
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="mt-2">
+                <img src="@Model.ImageUrl" alt="Product Image" style="max-width: 200px;" />
+            </div>
+        }
+    </div>
+    <div class="form-group mb-3">
+        <label for="ImageFiles" class="form-label">Secondary Images</label>
+        <input type="file" name="ImageFiles" id="ImageFiles" class="form-control" multiple />
+        @if (Model.Images != null && Model.Images.Count > 0)
+        {
+            <div class="mt-2 d-flex flex-wrap gap-2">
+                @foreach (var img in Model.Images)
+                {
+                    <img src="@img.Url" alt="Secondary Image" style="max-width: 80px; max-height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;" />
+                }
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-primary">Update</button>
+</form>

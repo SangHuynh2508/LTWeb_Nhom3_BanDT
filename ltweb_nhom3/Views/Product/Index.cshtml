@@ -1,0 +1,561 @@
+@model IEnumerable<ltweb_nhom3.Models.Product>
+
+@{
+    ViewData["Title"] = "Điện Thoại";
+    Layout = "_LayoutEcommerce";
+}
+
+<div class="container mt-4">
+    <!-- Header & Toast feedback -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">Điện Thoại</h2>
+            <p class="text-muted mb-0">Khám phá điện thoại chính hãng, giá tốt</p>
+        </div>
+        @if (User.IsInRole("Admin") || User.IsInRole("admin"))
+        {
+            <a asp-action="Add" class="btn btn-success rounded-3 shadow-sm px-4">
+                <i class="bi bi-plus-lg me-1"></i>Thêm Sản Phẩm
+            </a>
+        }
+    </div>
+
+    <!-- Danh mục nổi bật -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-grid-fill text-danger me-2"></i>Danh mục nổi bật</h5>
+            <div class="row row-cols-2 row-cols-sm-4 row-cols-md-8 g-3 text-center justify-content-center">
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(1)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=120" alt="Điện thoại" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">Điện thoại</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(2)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&q=80&w=120" alt="Máy tính bảng" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">Máy tính bảng</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1496181130204-7552cc14ac41?auto=format&fit=crop&q=80&w=120" alt="Laptop" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">Laptop</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&q=80&w=120" alt="Màn hình" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">Màn hình</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1587831990711-23ca6441447b?auto=format&fit=crop&q=80&w=120" alt="PC" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">PC - Máy tính</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(4)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=120" alt="Phụ kiện" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">Phụ kiện</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1562408590-e32931084e23?auto=format&fit=crop&q=80&w=120" alt="SIM FPT" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">SIM FPT</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="javascript:void(0)" onclick="setCategory(3)" class="category-item d-block text-decoration-none">
+                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
+                            <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&q=80&w=120" alt="Đồng hồ" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                        </div>
+                        <span class="text-dark fw-semibold small d-block">Đồng hồ</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="row mb-4 g-3 align-items-center">
+        <!-- Categories filter -->
+        <div class="col-lg-8 col-md-7">
+            <div id="category-filters" class="d-flex gap-2 overflow-auto pb-2 px-1 flex-wrap">
+                <!-- Dynamically loaded -->
+            </div>
+        </div>
+        <!-- Search bar -->
+        <div class="col-lg-4 col-md-5">
+            <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                <span class="input-group-text bg-white border-end-0 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" id="search-input" class="form-control border-start-0 ps-0" 
+                       placeholder="Tìm kiếm sản phẩm..." oninput="handleSearchInput(this.value)" />
+                <button class="btn btn-warning fw-semibold px-4" onclick="triggerSearch()">Tìm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner & Skeletons -->
+    <div id="loading-container" class="d-none py-5 text-center">
+        <div class="spinner-border text-warning" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Đang tải...</span>
+        </div>
+        <p class="text-muted mt-2">Đang tải danh sách sản phẩm...</p>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
+        <!-- Rendered via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="d-none text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+        <p class="fs-5 mb-0">Không tìm thấy sản phẩm nào phù hợp.</p>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div id="pagination-container" class="d-flex flex-column align-items-center gap-2 mt-4 mb-5">
+        <nav aria-label="Điều hướng sản phẩm">
+            <ul id="pagination-list" class="pagination justify-content-center flex-wrap gap-1 mb-0">
+                <!-- JS generated -->
+            </ul>
+        </nav>
+        <span id="pagination-info" class="text-muted small"></span>
+    </div>
+</div>
+
+<!-- Custom Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+    <div id="cart-toast" class="toast align-items-center text-white bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                <span id="toast-message">Đã thêm sản phẩm vào giỏ hàng.</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling according to web design guidelines (sharp geometry, smooth transition, warm tone) */
+    .transition-all {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .category-item {
+        transition: transform 0.25s ease;
+    }
+    .category-item:hover .category-icon-wrapper {
+        transform: translateY(-5px);
+        background-color: #ffeef0 !important; /* Light red tint on hover */
+        box-shadow: 0 4px 12px rgba(203, 28, 34, 0.15);
+    }
+    .category-icon-wrapper img {
+        transition: transform 0.25s ease;
+    }
+    .category-item:hover .category-icon-wrapper img {
+        transform: scale(1.08);
+    }
+    .active-filter {
+        background-color: #ffc107 !important;
+        border-color: #ffc107 !important;
+        color: #212529 !important;
+        box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+    }
+    .btn-filter {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        color: #495057;
+    }
+    .btn-filter:hover {
+        background-color: #e9ecef;
+        border-color: #ced4da;
+    }
+    .product-card {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,.08) !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,.03);
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,.08);
+    }
+    .product-image-container {
+        height: 200px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .product-img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+    .product-card:hover .product-img {
+        transform: scale(1.05);
+    }
+    .btn-buy:active {
+        transform: scale(0.95);
+    }
+    /* Smooth pagination layout */
+    .page-link {
+        color: #212529;
+        border-radius: 6px !important;
+        border: 1px solid #dee2e6;
+    }
+    .page-link:hover {
+        color: #212529;
+        background-color: #e9ecef;
+    }
+    .page-item.active .page-link {
+        background-color: #ffc107;
+        border-color: #ffc107;
+        color: #212529;
+    }
+    .page-item.disabled .page-link {
+        background-color: #f8f9fa;
+        color: #6c757d;
+    }
+</style>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <script>
+        const isAuthenticated = @(User.Identity?.IsAuthenticated == true ? "true" : "false");
+        const loginUrl = '@Url.Content("~/Identity/Account/Login?ReturnUrl=" + Context.Request.Path)';
+        const isAdmin = @(User.IsInRole("Admin") || User.IsInRole("admin") ? "true" : "false");
+
+        // UI State (synced from URL search query on load)
+        let state = {
+            search: '',
+            categoryId: null,
+            page: 1,
+            pageSize: 10
+        };
+
+        let searchTimeout;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load state from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            state.search = urlParams.get('search') || '';
+            state.categoryId = urlParams.get('categoryId') ? parseInt(urlParams.get('categoryId')) : null;
+            state.page = urlParams.get('page') ? parseInt(urlParams.get('page')) : 1;
+
+            // Set input values
+            document.getElementById('search-input').value = state.search;
+
+            // Init call
+            fetchCategories().then(() => {
+                fetchProducts();
+            });
+        });
+
+        // Sync state with URL to preserve search/pagination conditions
+        function syncUrl() {
+            const url = new URL(window.location.href);
+            if (state.search) {
+                url.searchParams.set('search', state.search);
+            } else {
+                url.searchParams.delete('search');
+            }
+            if (state.categoryId) {
+                url.searchParams.set('categoryId', state.categoryId);
+            } else {
+                url.searchParams.delete('categoryId');
+            }
+            if (state.page > 1) {
+                url.searchParams.set('page', state.page);
+            } else {
+                url.searchParams.delete('page');
+            }
+            window.history.pushState(state, '', url.toString());
+        }
+
+        async function fetchCategories() {
+            try {
+                const response = await fetch('/api/categories?pageSize=100');
+                if (!response.ok) throw new Error('Failed to load categories');
+                
+                const result = await response.json();
+                renderCategoryFilters(result.data);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderCategoryFilters(categories) {
+            const container = document.getElementById('category-filters');
+            
+            // Re-render, keeping "Tất cả" as first button
+            let html = `
+                <button class="btn btn-filter px-3 py-1.5 rounded-3 fw-semibold transition-all ${state.categoryId === null ? 'active-filter' : ''}" 
+                        onclick="setCategory(null)">
+                    Tất cả
+                </button>
+            `;
+
+            categories.forEach(cat => {
+                const isActive = state.categoryId === cat.id;
+                html += `
+                    <button class="btn btn-filter px-3 py-1.5 rounded-3 fw-semibold transition-all ${isActive ? 'active-filter' : ''}" 
+                            onclick="setCategory(${cat.id})">
+                        ${cat.name}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        async function fetchProducts() {
+            // Show loading state
+            document.getElementById('loading-container').classList.remove('d-none');
+            document.getElementById('product-grid').classList.add('d-none');
+            document.getElementById('empty-state').classList.add('d-none');
+
+            // Build request URL
+            let url = `/api/products?page=${state.page}&pageSize=${state.pageSize}`;
+            if (state.search) {
+                url += `&search=${encodeURIComponent(state.search)}`;
+            }
+            if (state.categoryId) {
+                url += `&categoryId=${state.categoryId}`;
+            }
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Failed to fetch products');
+                
+                const result = await response.json();
+                
+                // Hide loading state
+                document.getElementById('loading-container').classList.add('d-none');
+                
+                if (result.data && result.data.length > 0) {
+                    renderProducts(result.data);
+                    renderPagination(result.pagination);
+                    document.getElementById('product-grid').classList.remove('d-none');
+                } else {
+                    document.getElementById('product-grid').innerHTML = '';
+                    document.getElementById('pagination-list').innerHTML = '';
+                    document.getElementById('pagination-info').innerText = '';
+                    document.getElementById('empty-state').classList.remove('d-none');
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loading-container').classList.add('d-none');
+                alert('Có lỗi xảy ra khi tải sản phẩm. Vui lòng thử lại sau.');
+            }
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('product-grid');
+            let html = '';
+
+            products.forEach(p => {
+                const imgTag = p.imageUrl 
+                    ? `<img src="${p.imageUrl}" alt="${p.name}" class="product-img img-fluid" />`
+                    : `<div class="bg-light d-flex align-items-center justify-content-center w-100 h-100"><i class="bi bi-image text-muted" style="font-size:3rem;"></i></div>`;
+
+                const adminBtn = isAdmin 
+                    ? `<a href="/Product/Update/${p.id}" class="btn btn-outline-warning btn-sm" title="Sửa"><i class="bi bi-pencil"></i></a>`
+                    : '';
+
+                const buyAction = isAuthenticated 
+                    ? `onclick="handleAddToCart(${p.id}, '${p.name}')"`
+                    : `onclick="window.location.href='${loginUrl}'"`;
+
+                html += `
+                    <div class="col">
+                        <div class="card h-100 product-card shadow-sm border-0 transition-all bg-white">
+                            <a href="/Product/Display/${p.id}">
+                                <div class="product-image-container text-center">
+                                    ${imgTag}
+                                </div>
+                            </a>
+                            <div class="card-body d-flex flex-column p-3">
+                                <h6 class="card-title fw-bold text-dark mb-1 text-truncate">
+                                    <a href="/Product/Display/${p.id}" class="text-dark text-decoration-none" title="${p.name}">${p.name}</a>
+                                </h6>
+                                ${p.brand ? `<span class="badge bg-primary mb-1" style="font-size: 0.7rem;">${p.brand}</span>` : ''}
+                                <div class="text-muted small mt-1">Giá: ${formatNumber(p.price)} đ</div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3">
+                                <div class="d-flex flex-column gap-2">
+                                    <button class="btn btn-outline-secondary btn-sm btn-buy w-100 rounded-3 fw-semibold transition-all" style="border-color: #ccc; color: #333;" ${buyAction}>
+                                        <i class="bi bi-cart me-1"></i>Thêm vào giỏ hàng
+                                    </button>
+                                    ${adminBtn}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function renderPagination(paging) {
+            const list = document.getElementById('pagination-list');
+            const info = document.getElementById('pagination-info');
+            
+            let html = '';
+            
+            // Trang trước
+            html += `
+                <li class="page-item ${paging.currentPage <= 1 ? 'disabled' : ''}">
+                    <button class="page-link" onclick="setPage(${paging.currentPage - 1})" aria-label="Trước">
+                        &laquo; Trước
+                    </button>
+                </li>
+            `;
+
+            // Các trang số
+            for (let i = 1; i <= paging.totalPages; i++) {
+                html += `
+                    <li class="page-item ${i === paging.currentPage ? 'active' : ''}">
+                        <button class="page-link" onclick="setPage(${i})">${i}</button>
+                    </li>
+                `;
+            }
+
+            // Trang sau
+            html += `
+                <li class="page-item ${paging.currentPage >= paging.totalPages ? 'disabled' : ''}">
+                    <button class="page-link" onclick="setPage(${paging.currentPage + 1})" aria-label="Sau">
+                        Sau &raquo;
+                    </button>
+                </li>
+            `;
+
+            list.innerHTML = html;
+            info.innerText = `Trang ${paging.currentPage} / ${paging.totalPages} — Tổng số ${paging.totalCount} sản phẩm`;
+        }
+
+        // Action handlers
+        function setCategory(catId) {
+            state.categoryId = catId;
+            state.page = 1; // Reset to page 1
+            
+            // Update filter buttons UI
+            const buttons = document.querySelectorAll('#category-filters button');
+            buttons.forEach((btn, idx) => {
+                if (catId === null && idx === 0) {
+                    btn.classList.add('active-filter');
+                } else if (catId !== null && btn.getAttribute('onclick').includes(catId)) {
+                    btn.classList.add('active-filter');
+                } else {
+                    btn.classList.remove('active-filter');
+                }
+            });
+
+            syncUrl();
+            fetchProducts();
+        }
+
+        function setPage(pageNum) {
+            state.page = pageNum;
+            syncUrl();
+            fetchProducts();
+            // Scroll to top of window smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleSearchInput(val) {
+            state.search = val;
+            // Debounce search input
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                state.page = 1;
+                syncUrl();
+                fetchProducts();
+            }, 400); // 400ms delay
+        }
+
+        function triggerSearch() {
+            state.search = document.getElementById('search-input').value;
+            state.page = 1;
+            syncUrl();
+            fetchProducts();
+        }
+
+        // Add to Cart via Fetch
+        async function handleAddToCart(productId, productName) {
+            try {
+                const response = await fetch('/api/cart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ productId: productId, quantity: 1 })
+                });
+
+                if (!response.ok) {
+                    const errRes = await response.json();
+                    throw new Error(errRes.message || 'Lỗi thêm vào giỏ hàng');
+                }
+
+                const data = await response.json();
+                
+                // Show custom toast notification
+                showToast(`Đã thêm "${productName}" vào giỏ hàng thành công!`);
+
+                // Update cart count badge in header
+                updateCartCountHeader();
+            } catch (err) {
+                console.error(err);
+                alert(err.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng.');
+            }
+        }
+
+        function showToast(message) {
+            const toastEl = document.getElementById('cart-toast');
+            document.getElementById('toast-message').innerText = message;
+            
+            // Bootstrap Toast API
+            if (window.bootstrap && window.bootstrap.Toast) {
+                const toast = new window.bootstrap.Toast(toastEl);
+                toast.show();
+            } else {
+                // Fallback custom show
+                toastEl.parentElement.style.display = 'block';
+                toastEl.classList.add('show');
+                setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Utility: Format number with commas
+        function formatNumber(num) {
+            if (num === undefined || num === null) return '0';
+            return num.toLocaleString('vi-VN');
+        }
+    </script>
+}

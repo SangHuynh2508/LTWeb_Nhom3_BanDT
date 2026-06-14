@@ -1,0 +1,366 @@
+@using Microsoft.AspNetCore.Identity
+@using ltweb_nhom3.Data
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PhoneShop</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ltweb_nhom3.styles.css" asp-append-version="true" />
+    <style>
+        .navbar-ecom {
+            background-color: #cb1c22; /* FPT Shop Red */
+            border-bottom: 2px solid #b5151a !important;
+        }
+        .navbar-ecom .navbar-brand {
+            color: #ffffff !important;
+            font-size: 1.35rem;
+        }
+        .navbar-ecom .nav-link {
+            color: #ffffff !important;
+        }
+        .navbar-ecom .nav-link:hover {
+            color: #ffcccc !important;
+        }
+        .no-caret::after {
+            display: none !important;
+        }
+        .search-suggest-link {
+            transition: color 0.2s;
+        }
+        .search-suggest-link:hover {
+            color: #ffffff !important;
+        }
+        .cart-icon-link {
+            position: relative;
+        }
+        .mega-menu-link {
+            transition: all 0.2s ease;
+        }
+        .mega-menu-link:hover {
+            background-color: #ffeef0;
+            color: #cb1c22 !important;
+            padding-left: 12px !important;
+        }
+        .hover-danger-badge {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .hover-danger-badge:hover {
+            background-color: #cb1c22 !important;
+            color: #ffffff !important;
+            border-color: #cb1c22 !important;
+        }
+        .hover-text-danger {
+            transition: color 0.2s ease;
+        }
+        .hover-text-danger:hover {
+            color: #cb1c22 !important;
+        }
+        .cursor-pointer {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-ecom mb-3 py-3 shadow-sm">
+            <div class="container px-3 px-md-4">
+                <!-- Brand / Logo -->
+                <a class="navbar-brand fw-bold text-white d-flex align-items-center me-3" asp-area="" asp-controller="Product" asp-action="Index">
+                    <i class="bi bi-phone-fill text-warning me-1"></i>
+                    <span>Phone<span class="text-warning">Shop</span></span>
+                </a>
+
+                <!-- Nút Danh mục -->
+                <button id="navbar-megamenu-toggle" class="btn border-0 rounded-pill px-3 py-2 text-white d-none d-md-flex align-items-center gap-2 me-3" 
+                        style="background-color: rgba(0,0,0,0.2); font-size: 0.85rem;" type="button" onclick="toggleMegaMenu(event)">
+                    <i class="bi bi-list fs-5"></i>
+                    <span class="fw-semibold">Danh mục</span>
+                </button>
+
+                <!-- Thanh tìm kiếm lớn ở giữa -->
+                <div class="d-flex flex-column flex-grow-1 mx-2 mx-md-4 my-2 my-lg-0" style="max-width: 550px;">
+                    <div class="input-group" style="border-radius: 50px; overflow: hidden; background: #ffffff; padding: 2px 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <input type="text" id="navbar-search-input" class="form-control border-0 ps-3" 
+                               placeholder="Nhập tên điện thoại, phụ kiện... cần tìm" 
+                               style="box-shadow: none; font-size: 0.85rem; height: 36px;"
+                               onkeyup="if(event.key === 'Enter') doNavbarSearch(this.value)" />
+                        <button class="btn border-0 text-danger bg-transparent" type="button" style="padding-right: 12px;"
+                                onclick="doNavbarSearch(document.getElementById('navbar-search-input').value)">
+                            <i class="bi bi-search fs-5"></i>
+                        </button>
+                    </div>
+                    <div class="d-none d-lg-flex gap-3 mt-1 px-2" style="font-size: 0.72rem; color: rgba(255,255,255,0.8);">
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('iPhone')" style="cursor: pointer;">iPhone</span>
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('Samsung')" style="cursor: pointer;">Samsung</span>
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('Xiaomi')" style="cursor: pointer;">Xiaomi</span>
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('Nokia')" style="cursor: pointer;">Nokia</span>
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('Sạc')" style="cursor: pointer;">Sạc dự phòng</span>
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('Tai nghe')" style="cursor: pointer;">Tai nghe</span>
+                        <span class="search-suggest-link cursor-pointer" onclick="doNavbarSearch('Anker')" style="cursor: pointer;">Anker</span>
+                    </div>
+                </div>
+
+                <!-- Các nút chức năng phải (Tài khoản, Giỏ hàng) -->
+                <div class="d-flex align-items-center gap-3 ms-auto">
+                    <!-- Dropdown Tài khoản -->
+                    <div class="dropdown">
+                        <a class="d-flex align-items-center justify-content-center text-white text-decoration-none dropdown-toggle no-caret" 
+                           id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false"
+                           style="width: 40px; height: 40px; border-radius: 50%; background-color: rgba(0,0,0,0.2); transition: background 0.2s; cursor: pointer;">
+                            <i class="bi bi-person-fill fs-5"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3" aria-labelledby="userDropdown" style="font-size: 0.85rem; min-width: 180px;">
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <li>
+                                    <div class="px-3 py-2 fw-semibold text-muted border-bottom text-truncate" style="font-size: 0.75rem; max-width: 200px;">
+                                        Xin chào, @(User.Identity?.Name ?? "Thành viên")!
+                                    </div>
+                                </li>
+                                <li><a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Manage/Index"><i class="bi bi-gear me-2 text-secondary"></i>Tài khoản</a></li>
+                                @if (User.IsInRole("Admin") || User.IsInRole("admin"))
+                                {
+                                    <li><a class="dropdown-item py-2" asp-area="Admin" asp-controller="Admin" asp-action="Index"><i class="bi bi-shield-lock me-2 text-danger"></i>Trang Admin</a></li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Product", new { area = "" })" method="post">
+                                        <button type="submit" class="dropdown-item py-2 text-danger border-0 w-100 text-start bg-transparent" style="outline: none;"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                                    </form>
+                                </li>
+                            }
+                            else
+                            {
+                                <li><a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right me-2 text-primary"></i>Đăng nhập</a></li>
+                                <li><a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Register"><i class="bi bi-person-plus me-2 text-success"></i>Đăng ký</a></li>
+                            }
+                        </ul>
+                    </div>
+
+                    <!-- Nút Giỏ hàng -->
+                    <a class="btn d-flex align-items-center gap-2 px-3 py-2 text-white border-0" 
+                       asp-controller="Cart" asp-action="Index"
+                       style="background-color: #1a1a1a; border-radius: 50px; font-size: 0.85rem; height: 40px; transition: all 0.2s;">
+                        <i class="bi bi-cart-fill fs-5"></i>
+                        <span class="fw-semibold d-none d-sm-inline">Giỏ hàng</span>
+                        <span class="badge bg-danger rounded-pill cart-count-badge" style="font-size: 0.7rem;">0</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mega Menu -->
+        <div id="mega-menu" class="mega-menu d-none position-absolute w-100 bg-white shadow-lg" 
+             style="left: 0; z-index: 1040; border-bottom: 4px solid #cb1c22; border-radius: 0 0 16px 16px; margin-top: -16px; transition: all 0.3s ease;">
+            <div class="container py-4">
+                <div class="row">
+                    <!-- Cột bên trái: Danh mục chính -->
+                    <div class="col-md-3 border-end">
+                        <div class="d-flex flex-column gap-2">
+                            <h6 class="fw-bold text-danger mb-2"><i class="bi bi-phone me-1"></i>Điện thoại</h6>
+                            <a href="javascript:void(0)" onclick="handleMegaMenuCategory(1)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                <span>iPhone (Apple)</span> <i class="bi bi-chevron-right small text-muted"></i>
+                            </a>
+                            <a href="javascript:void(0)" onclick="handleMegaMenuCategory(2)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                <span>Điện thoại Android</span> <i class="bi bi-chevron-right small text-muted"></i>
+                            </a>
+                            <a href="javascript:void(0)" onclick="handleMegaMenuCategory(3)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                <span>Điện thoại Phổ thông</span> <i class="bi bi-chevron-right small text-muted"></i>
+                            </a>
+                            
+                            <h6 class="fw-bold text-danger mt-3 mb-2"><i class="bi bi-headphones me-1"></i>Phụ kiện</h6>
+                            <a href="javascript:void(0)" onclick="handleMegaMenuCategory(4)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                <span>Phụ kiện điện thoại</span> <i class="bi bi-chevron-right small text-muted"></i>
+                            </a>
+                            
+                            <h6 class="fw-bold text-muted mt-3 mb-2" style="font-size:0.8rem;">Thương hiệu nổi bật</h6>
+                            <div class="d-flex flex-wrap gap-2 px-1">
+                                <span onclick="handleMegaMenuSearch('Apple')" class="badge bg-light text-dark border p-2 cursor-pointer hover-danger-badge">Apple</span>
+                                <span onclick="handleMegaMenuSearch('Samsung')" class="badge bg-light text-dark border p-2 cursor-pointer hover-danger-badge">Samsung</span>
+                                <span onclick="handleMegaMenuSearch('Xiaomi')" class="badge bg-light text-dark border p-2 cursor-pointer hover-danger-badge">Xiaomi</span>
+                                <span onclick="handleMegaMenuSearch('Nokia')" class="badge bg-light text-dark border p-2 cursor-pointer hover-danger-badge">Nokia</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cột ở giữa: Dòng sản phẩm hot / Gợi ý -->
+                    <div class="col-md-6 border-end px-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-fire text-warning me-1"></i>Gợi ý cho bạn</h6>
+                        <div class="row row-cols-3 g-3 mb-4 text-center">
+                            <div class="col" onclick="handleMegaMenuSearch('Pro Max')">
+                                <div class="p-2 border rounded-3 bg-light cursor-pointer hover-shadow-sm transition-all" style="transition: all 0.2s ease;">
+                                    <i class="bi bi-star-fill text-warning fs-5"></i>
+                                    <span class="d-block small fw-bold mt-1">Dòng Pro Max</span>
+                                </div>
+                            </div>
+                            <div class="col" onclick="handleMegaMenuSearch('Galaxy Ultra')">
+                                <div class="p-2 border rounded-3 bg-light cursor-pointer hover-shadow-sm transition-all" style="transition: all 0.2s ease;">
+                                    <i class="bi bi-cpu-fill text-primary fs-5"></i>
+                                    <span class="d-block small fw-bold mt-1">Galaxy Ultra AI</span>
+                                </div>
+                            </div>
+                            <div class="col" onclick="handleMegaMenuSearch('Redmi')">
+                                <div class="p-2 border rounded-3 bg-light cursor-pointer hover-shadow-sm transition-all" style="transition: all 0.2s ease;">
+                                    <i class="bi bi-lightning-charge-fill text-danger fs-5"></i>
+                                    <span class="d-block small fw-bold mt-1">Redmi Giá Tốt</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-muted border-bottom pb-1" style="font-size:0.8rem;">Dòng iPhone hot</h6>
+                                <ul class="list-unstyled d-flex flex-column gap-2 small">
+                                    <li><a href="javascript:void(0)" onclick="handleMegaMenuSearch('iPhone 15')" class="text-decoration-none text-dark hover-text-danger">iPhone 15 Series</a></li>
+                                    <li><a href="javascript:void(0)" onclick="handleMegaMenuSearch('iPhone 14')" class="text-decoration-none text-dark hover-text-danger">iPhone 14 Series</a></li>
+                                    <li><a href="javascript:void(0)" onclick="handleMegaMenuSearch('iPhone 13')" class="text-decoration-none text-dark hover-text-danger">iPhone 13 Series</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-muted border-bottom pb-1" style="font-size:0.8rem;">Dòng Samsung hot</h6>
+                                <ul class="list-unstyled d-flex flex-column gap-2 small">
+                                    <li><a href="javascript:void(0)" onclick="handleMegaMenuSearch('S24')" class="text-decoration-none text-dark hover-text-danger">Galaxy S24 Series</a></li>
+                                    <li><a href="javascript:void(0)" onclick="handleMegaMenuSearch('S23')" class="text-decoration-none text-dark hover-text-danger">Galaxy S23 Series</a></li>
+                                    <li><a href="javascript:void(0)" onclick="handleMegaMenuSearch('A55')" class="text-decoration-none text-dark hover-text-danger">Galaxy A Series</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cột bên phải: Dịch vụ & Tiện ích -->
+                    <div class="col-md-3">
+                        <h6 class="fw-bold text-dark mb-3">Dịch vụ & Tiện ích</h6>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="p-2 border rounded bg-light d-flex align-items-center gap-2 cursor-pointer hover-shadow-sm transition-all" style="font-size:0.85rem; transition: all 0.2s ease;">
+                                <i class="bi bi-arrow-repeat text-danger fs-5"></i>
+                                <div>
+                                    <div class="fw-bold">Thu cũ đổi mới</div>
+                                    <div class="text-muted small">iPhone giá tốt nhất</div>
+                                </div>
+                            </div>
+                            <div class="p-2 border rounded bg-light d-flex align-items-center gap-2 cursor-pointer hover-shadow-sm transition-all" style="font-size:0.85rem; transition: all 0.2s ease;">
+                                <i class="bi bi-shield-check text-success fs-5"></i>
+                                <div>
+                                    <div class="fw-bold">Bảo hành 1 đổi 1</div>
+                                    <div class="text-muted small">Gia dụng chính hãng</div>
+                                </div>
+                            </div>
+                            <div class="p-2 border rounded bg-light d-flex align-items-center gap-2 cursor-pointer hover-shadow-sm transition-all" style="font-size:0.85rem; transition: all 0.2s ease;">
+                                <i class="bi bi-credit-card text-primary fs-5"></i>
+                                <div>
+                                    <div class="fw-bold">Sim thẻ & Thanh toán</div>
+                                    <div class="text-muted small">Tiện ích siêu tốc</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-light mt-5">
+        <div class="container py-3">
+            &copy; 2026 - PhoneShop - 2380601889_HuynhMinhSang_TH5 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Quyền Riêng Tư (Privacy)</a>
+        </div>
+    </footer>
+
+    <script>
+        function doNavbarSearch(query) {
+            if (query === undefined || query === null) return;
+            const cleanQuery = query.trim();
+            
+            // Kiểm tra xem có đang ở trang Product không
+            const path = window.location.pathname.toLowerCase();
+            if (path === '/product' || path === '/product/index' || path === '/') {
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) {
+                    searchInput.value = cleanQuery;
+                    
+                    // Trigger tìm kiếm tức thời trên SPA của trang Index
+                    if (typeof handleSearchInput === 'function') {
+                        handleSearchInput(cleanQuery);
+                    } else if (typeof triggerSearch === 'function') {
+                        triggerSearch();
+                    }
+                }
+            } else {
+                // Redirect về trang Product
+                window.location.href = '/Product?search=' + encodeURIComponent(cleanQuery);
+            }
+        }
+
+        // JavaScript điều khiển Mega Menu
+        function toggleMegaMenu(event) {
+            event.stopPropagation();
+            const megaMenu = document.getElementById('mega-menu');
+            if (megaMenu) {
+                megaMenu.classList.toggle('d-none');
+            }
+        }
+
+        function handleMegaMenuCategory(categoryId) {
+            const megaMenu = document.getElementById('mega-menu');
+            if (megaMenu) megaMenu.classList.add('d-none');
+            
+            const path = window.location.pathname.toLowerCase();
+            if (path === '/product' || path === '/product/index' || path === '/') {
+                if (typeof setCategory === 'function') {
+                    setCategory(categoryId);
+                }
+            } else {
+                window.location.href = '/Product?categoryId=' + categoryId;
+            }
+        }
+
+        function handleMegaMenuSearch(brandName) {
+            const megaMenu = document.getElementById('mega-menu');
+            if (megaMenu) megaMenu.classList.add('d-none');
+            if (typeof doNavbarSearch === 'function') {
+                doNavbarSearch(brandName);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Điền sẵn từ khoá hiện tại vào ô tìm kiếm trên navbar
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery) {
+                const navSearchInput = document.getElementById('navbar-search-input');
+                if (navSearchInput) {
+                    navSearchInput.value = searchQuery;
+                }
+            }
+
+            // Tự động đóng mega menu khi click ra ngoài
+            document.addEventListener('click', (event) => {
+                const megaMenu = document.getElementById('mega-menu');
+                const toggleBtn = document.getElementById('navbar-megamenu-toggle');
+                if (megaMenu && !megaMenu.classList.contains('d-none')) {
+                    if (!megaMenu.contains(event.target) && !toggleBtn.contains(event.target)) {
+                        megaMenu.classList.add('d-none');
+                    }
+                }
+            });
+        });
+    </script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

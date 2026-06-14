@@ -1,0 +1,108 @@
+@model ltweb_nhom3.Models.Product
+
+@{
+    ViewData["Title"] = "Sửa Sản Phẩm";
+}
+
+<div class="container mt-4">
+    <h2>Sửa Sản Phẩm</h2>
+    <hr />
+    <form asp-area="Admin" asp-controller="Product" asp-action="Edit" asp-route-id="@Model.Id"
+          method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input asp-for="Id" type="hidden" />
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Tên Sản Phẩm</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label">Giá</label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Mô Tả</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">Danh Mục</label>
+            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.Categories">
+                <option value="">-- Chọn danh mục --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <hr />
+        <h5 class="text-primary mb-3"><i class="bi bi-phone me-1"></i>Thông Số Điện Thoại</h5>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Brand" class="form-label">Thương Hiệu</label>
+                <input asp-for="Brand" class="form-control" placeholder="VD: Samsung, Apple, Xiaomi..." />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OperatingSystem" class="form-label">Hệ Điều Hành</label>
+                <select asp-for="OperatingSystem" class="form-select">
+                    <option value="">-- Chọn OS --</option>
+                    <option value="Android">Android</option>
+                    <option value="iOS">iOS</option>
+                    <option value="HarmonyOS">HarmonyOS</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="RAM" class="form-label">RAM</label>
+                <select asp-for="RAM" class="form-select">
+                    <option value="">-- Chọn RAM --</option>
+                    <option value="3GB">3GB</option>
+                    <option value="4GB">4GB</option>
+                    <option value="6GB">6GB</option>
+                    <option value="8GB">8GB</option>
+                    <option value="12GB">12GB</option>
+                    <option value="16GB">16GB</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Storage" class="form-label">Bộ Nhớ</label>
+                <select asp-for="Storage" class="form-select">
+                    <option value="">-- Chọn bộ nhớ --</option>
+                    <option value="32GB">32GB</option>
+                    <option value="64GB">64GB</option>
+                    <option value="128GB">128GB</option>
+                    <option value="256GB">256GB</option>
+                    <option value="512GB">512GB</option>
+                    <option value="1TB">1TB</option>
+                </select>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="mb-3">
+            <label class="form-label">Hình Ảnh Hiện Tại</label><br />
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="Current Image" style="width:100px;height:100px;object-fit:cover;" class="mb-2" />
+                <input asp-for="ImageUrl" type="hidden" />
+            }
+            <input type="file" name="imageUrl" class="form-control" accept="image/*" />
+            <small class="text-muted">Chỉ chọn ảnh mới nếu muốn thay đổi</small>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-primary">Lưu Thay Đổi</button>
+            <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

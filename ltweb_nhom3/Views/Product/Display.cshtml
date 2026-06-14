@@ -1,0 +1,191 @@
+@model ltweb_nhom3.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "_LayoutEcommerce";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Gallery Column -->
+        <div class="col-md-6 mb-4">
+            <!-- Main Image Container -->
+            <div class="main-image-container mb-3 border rounded p-2 text-center bg-light d-flex align-items-center justify-content-center" style="height: 400px; overflow: hidden; position: relative;">
+                <img id="main-product-image" src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)" alt="@Model.Name" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+            </div>
+
+            <!-- Thumbnail Slider Row -->
+            <div class="thumbnail-slider d-flex gap-2 overflow-auto pb-2 px-1">
+                <!-- First thumbnail is the main image -->
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <div class="thumbnail-item border rounded active-thumbnail p-1 bg-white" style="width: 80px; height: 80px; cursor: pointer; flex-shrink: 0; transition: all 0.2s;" onclick="changeMainImage('@Model.ImageUrl', this)">
+                        <img src="@Model.ImageUrl" alt="@Model.Name" class="w-100 h-100" style="object-fit: cover; border-radius: 2px;" />
+                    </div>
+                }
+
+                <!-- Secondary images -->
+                @if (Model.Images != null)
+                {
+                    @foreach (var img in Model.Images)
+                    {
+                        <div class="thumbnail-item border rounded p-1 bg-white" style="width: 80px; height: 80px; cursor: pointer; flex-shrink: 0; transition: all 0.2s;" onclick="changeMainImage('@img.Url', this)">
+                            <img src="@img.Url" alt="@Model.Name" class="w-100 h-100" style="object-fit: cover; border-radius: 2px;" />
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Product Details Column -->
+        <div class="col-md-6">
+            <h1 class="display-5 fw-bold mb-3">@Model.Name</h1>
+            
+            <div class="d-flex align-items-center mb-4">
+                <span class="fs-2 fw-semibold text-danger me-3">@Model.Price.ToString("N0") đ</span>
+                <span class="badge bg-secondary fs-6">@((Model.Category?.Name ?? "No Category"))</span>
+            </div>
+
+            <div class="card mb-4 bg-light border-0">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-muted mb-2">Mô Tả</h5>
+                    <p class="card-text text-dark" style="white-space: pre-line; line-height: 1.6;">@Model.Description</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Brand) || !string.IsNullOrEmpty(Model.OperatingSystem) || !string.IsNullOrEmpty(Model.RAM) || !string.IsNullOrEmpty(Model.Storage))
+            {
+                <div class="card mb-4 border-0" style="background-color: #f0f7ff;">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-3" style="color: #0066cc;">
+                            <i class="bi bi-cpu me-1"></i>Thông Số Kỹ Thuật
+                        </h5>
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                @if (!string.IsNullOrEmpty(Model.Brand))
+                                {
+                                    <tr>
+                                        <td class="text-muted fw-semibold" style="width: 40%;">Thương hiệu</td>
+                                        <td class="fw-bold">@Model.Brand</td>
+                                    </tr>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.OperatingSystem))
+                                {
+                                    <tr>
+                                        <td class="text-muted fw-semibold">Hệ điều hành</td>
+                                        <td class="fw-bold">@Model.OperatingSystem</td>
+                                    </tr>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.RAM))
+                                {
+                                    <tr>
+                                        <td class="text-muted fw-semibold">RAM</td>
+                                        <td class="fw-bold">@Model.RAM</td>
+                                    </tr>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.Storage))
+                                {
+                                    <tr>
+                                        <td class="text-muted fw-semibold">Bộ nhớ trong</td>
+                                        <td class="fw-bold">@Model.Storage</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @* Nút Thêm vào Giỏ Hàng *@
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <label class="fw-semibold mb-0">Số lượng:</label>
+                        <input type="number" name="quantity" value="1" min="1" max="999"
+                               class="form-control text-center"
+                               style="width: 90px;" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg px-4 fw-bold">
+                            <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ hàng
+                        </button>
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-warning btn-lg px-4">
+                            <i class="bi bi-cart3 me-1"></i>Xem giỏ hàng
+                        </a>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-light border d-flex align-items-center gap-3 mb-3">
+                    <i class="bi bi-cart-x fs-4 text-muted"></i>
+                    <div>
+                        <a asp-area="Identity" asp-page="/Account/Login" class="fw-bold">Đăng nhập</a>
+                        để thêm sản phẩm vào giỏ hàng.
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex gap-2 mt-2">
+                @if (User.IsInRole("Admin") || User.IsInRole("admin"))
+                {
+                    <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-warning px-4">
+                        <i class="bi bi-pencil me-1"></i>Chỉnh sửa
+                    </a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .active-thumbnail {
+        border-color: #dc3545 !important; /* Red border like the reference screenshot */
+        box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+    }
+    .thumbnail-item:hover {
+        border-color: #0d6efd;
+        transform: translateY(-2px);
+    }
+    /* Style scrollbar for thumbnails */
+    .thumbnail-slider::-webkit-scrollbar {
+        height: 6px;
+    }
+    .thumbnail-slider::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    .thumbnail-slider::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 10px;
+    }
+    .thumbnail-slider::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+</style>
+
+<script>
+    function changeMainImage(imageUrl, thumbnailElement) {
+        // Change the source of the main product image
+        document.getElementById('main-product-image').src = imageUrl;
+
+        // Clear active class from all thumbnails
+        var thumbnails = document.getElementsByClassName('thumbnail-item');
+        for (var i = 0; i < thumbnails.length; i++) {
+            thumbnails[i].classList.remove('active-thumbnail');
+        }
+
+        // Apply active class to the clicked thumbnail
+        thumbnailElement.classList.add('active-thumbnail');
+    }
+</script>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+}

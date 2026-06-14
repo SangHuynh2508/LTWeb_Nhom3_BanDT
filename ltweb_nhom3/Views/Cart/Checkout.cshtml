@@ -1,0 +1,64 @@
+@model ltweb_nhom3.Models.Order
+
+@{
+    ViewData["Title"] = "Thanh Toán Đơn Hàng";
+    Layout = "_LayoutEcommerce";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0" style="border-radius: 12px;">
+                <div class="card-header bg-warning text-dark text-center py-3" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                    <h3 class="mb-0 fw-bold"><i class="bi bi-credit-card me-2"></i>Đặt Hàng & Thanh Toán</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Checkout" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                        <!-- Hidden fields to preserve other required order attributes -->
+                        <input type="hidden" asp-for="CustomerName" />
+                        <input type="hidden" asp-for="PhoneNumber" />
+
+                        <div class="mb-4">
+                            <label asp-for="ShippingAddress" class="form-label fw-semibold">Địa chỉ giao hàng (Shipping Address)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                                <input asp-for="ShippingAddress" class="form-control py-2" placeholder="Nhập địa chỉ nhận hàng của bạn..." required />
+                            </div>
+                            <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Notes" class="form-label fw-semibold">Ghi chú (Notes)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-chat-left-text"></i></span>
+                                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Ghi chú về đơn hàng, thời gian giao hàng..."></textarea>
+                            </div>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Tổng số tiền cần thanh toán:</span>
+                            <span class="fs-4 fw-bold text-danger">@Model.TotalAmount.ToString("N0") đ</span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg fw-bold py-2 text-dark">
+                                <i class="bi bi-check2-circle me-2"></i>Xác Nhận Đặt Hàng (Place Order)
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary py-2">
+                                <i class="bi bi-arrow-left me-1"></i>Quay lại giỏ hàng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

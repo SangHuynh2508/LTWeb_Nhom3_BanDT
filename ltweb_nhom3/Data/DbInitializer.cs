@@ -1,0 +1,146 @@
+using Microsoft.AspNetCore.Identity;
+using ltweb_nhom3.DataAccess;
+using ltweb_nhom3.Models;
+using ltweb_nhom3.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace ltweb_nhom3.Data
+{
+    public static class DbInitializer
+    {
+        public static async Task SeedAsync(ApplicationDbContext context, RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager)
+        {
+            // 1. Seed Roles
+            string[] roleNames = { "Admin", "User", "Customer" };
+            foreach (var roleName in roleNames)
+            {
+                if (!await roleManager.RoleExistsAsync(roleName))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(roleName));
+                }
+            }
+
+            // 2. Seed Admin User
+            string adminEmail = "admin@phoneshop.com";
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            if (adminUser == null)
+            {
+                adminUser = new ApplicationUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    EmailConfirmed = true,
+                    PhoneNumber = "0123456789"
+                };
+                var result = await userManager.CreateAsync(adminUser, "Admin@123");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                }
+            }
+
+            // 3. Seed Categories (iPhone, Android, Điện thoại phổ thông, Phụ kiện)
+            if (!await context.Categories.AnyAsync())
+            {
+                var categories = new List<Category>
+                {
+                    new Category { Name = "iPhone" },
+                    new Category { Name = "Android" },
+                    new Category { Name = "Điện thoại phổ thông" },
+                    new Category { Name = "Phụ kiện" }
+                };
+
+                await context.Categories.AddRangeAsync(categories);
+                await context.SaveChangesAsync();
+
+                // 4. Seed Products
+                var iphoneCat = categories.FirstOrDefault(c => c.Name == "iPhone");
+                var androidCat = categories.FirstOrDefault(c => c.Name == "Android");
+                var featureCat = categories.FirstOrDefault(c => c.Name == "Điện thoại phổ thông");
+                var accessoryCat = categories.FirstOrDefault(c => c.Name == "Phụ kiện");
+
+                if (iphoneCat != null && androidCat != null && featureCat != null && accessoryCat != null)
+                {
+                    var products = new List<Product>
+                    {
+                        new Product
+                        {
+                            Name = "iPhone 15 Pro Max 256GB",
+                            Price = 29990000,
+                            Description = "Màn hình Dynamic Island siêu nét, chip A17 Pro mạnh mẽ nhất từ trước đến nay, khung viền titan siêu nhẹ và camera zoom quang học 5x cực đỉnh.",
+                            ImageUrl = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&q=80&w=600",
+                            CategoryId = iphoneCat.Id,
+                            Brand = "Apple",
+                            OperatingSystem = "iOS",
+                            RAM = "8GB",
+                            Storage = "256GB"
+                        },
+                        new Product
+                        {
+                            Name = "iPhone 14 Pro 128GB",
+                            Price = 22490000,
+                            Description = "Màn hình Always-On Display thông minh, camera 48MP sắc nét và Dynamic Island mang lại trải nghiệm hoàn toàn mới lạ.",
+                            ImageUrl = "https://images.unsplash.com/photo-1678685888221-cda773a3dcdb?auto=format&fit=crop&q=80&w=600",
+                            CategoryId = iphoneCat.Id,
+                            Brand = "Apple",
+                            OperatingSystem = "iOS",
+                            RAM = "6GB",
+                            Storage = "128GB"
+                        },
+                        new Product
+                        {
+                            Name = "Samsung Galaxy S24 Ultra 256GB",
+                            Price = 28990000,
+                            Description = "Trải nghiệm quyền năng AI đỉnh cao với Galaxy AI. Thiết kế khung viền Titan sang trọng, camera mắt thần bóng đêm 200MP và bút S Pen tiện ích.",
+                            ImageUrl = "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&q=80&w=600",
+                            CategoryId = androidCat.Id,
+                            Brand = "Samsung",
+                            OperatingSystem = "Android",
+                            RAM = "12GB",
+                            Storage = "256GB"
+                        },
+                        new Product
+                        {
+                            Name = "Xiaomi Redmi Note 13 Pro 8GB/128GB",
+                            Price = 5990000,
+                            Description = "Camera siêu phân giải 200MP chống rung OIS, màn hình AMOLED 120Hz mượt mà cùng sạc nhanh Turbo 67W đột phá.",
+                            ImageUrl = "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&q=80&w=600",
+                            CategoryId = androidCat.Id,
+                            Brand = "Xiaomi",
+                            OperatingSystem = "Android",
+                            RAM = "8GB",
+                            Storage = "128GB"
+                        },
+                        new Product
+                        {
+                            Name = "Nokia 105 4G Pro",
+                            Price = 820000,
+                            Description = "Thiết kế bền bỉ huyền thoại từ Nokia, hỗ trợ kết nối 4G tốc độ cao, đài FM không cần tai nghe và pin siêu trâu sử dụng nhiều ngày.",
+                            ImageUrl = "https://images.unsplash.com/photo-1523206489230-c012c64b2b48?auto=format&fit=crop&q=80&w=600",
+                            CategoryId = featureCat.Id,
+                            Brand = "Nokia",
+                            OperatingSystem = "Series 30+",
+                            RAM = "48MB",
+                            Storage = "128MB"
+                        },
+                        new Product
+                        {
+                            Name = "Sạc dự phòng Anker 10000mAh",
+                            Price = 450000,
+                            Description = "Sạc nhanh thông minh PowerIQ từ Anker, thiết kế nhỏ gọn tiện lợi mang theo bên mình, bảo vệ an toàn cho thiết bị của bạn.",
+                            ImageUrl = "https://images.unsplash.com/photo-1609592424085-f5b24474775d?auto=format&fit=crop&q=80&w=600",
+                            CategoryId = accessoryCat.Id,
+                            Brand = "Anker",
+                            OperatingSystem = "N/A",
+                            RAM = "N/A",
+                            Storage = "N/A"
+                        }
+                    };
+
+                    await context.Products.AddRangeAsync(products);
+                    await context.SaveChangesAsync();
+                }
+            }
+        }
+    }
+}

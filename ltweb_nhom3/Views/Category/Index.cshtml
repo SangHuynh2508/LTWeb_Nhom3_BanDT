@@ -1,0 +1,35 @@
+@model IEnumerable<ltweb_nhom3.Models.Category>
+
+<h2>Categories</h2>
+
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Add">Create New</a>
+    </p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var category in Model)
+        {
+            <tr>
+                <td>@category.Name</td>
+                <td>
+                    <a asp-action="Display" asp-route-id="@category.Id">Chi Tiết</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        @:| <a asp-action="Update" asp-route-id="@category.Id">Sửa</a> |
+                        <a asp-action="Delete" asp-route-id="@category.Id">Xóa</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
