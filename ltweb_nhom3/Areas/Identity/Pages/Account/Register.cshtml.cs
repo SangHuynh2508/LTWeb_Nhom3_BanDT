@@ -55,8 +55,6 @@ public class RegisterModel : PageModel
     [BindProperty]
     public InputModel Input { get; set; } = default!;
 
-    public IList<string> Roles { get; set; } = new List<string>();
-
     /// <summary>
     ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
     ///     directly from your code. This API may change or be removed in future releases.
@@ -102,10 +100,6 @@ public class RegisterModel : PageModel
         [Display(Name = "Confirm password")]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string? ConfirmPassword { get; set; }
-
-        [Required]
-        [Display(Name = "Role")]
-        public string Role { get; set; } = default!;
     }
 
 
@@ -113,7 +107,6 @@ public class RegisterModel : PageModel
     {
         ReturnUrl = returnUrl;
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
-        Roles = _roleManager.Roles.Select(r => r.Name).Where(name => name != null).Cast<string>().ToList();
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
@@ -132,10 +125,8 @@ public class RegisterModel : PageModel
             {
                 _logger.LogInformation("User created a new account with password.");
 
-                if (!string.IsNullOrEmpty(Input.Role))
-                {
-                    await _userManager.AddToRoleAsync(user, Input.Role);
-                }
+                // Gán vai trò mặc định là Customer cho tài khoản mới đăng ký
+                await _userManager.AddToRoleAsync(user, "Customer");
 
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -166,7 +157,6 @@ public class RegisterModel : PageModel
         }
 
         // If we got this far, something failed, redisplay form
-        Roles = _roleManager.Roles.Select(r => r.Name).Where(name => name != null).Cast<string>().ToList();
         return Page();
     }
 

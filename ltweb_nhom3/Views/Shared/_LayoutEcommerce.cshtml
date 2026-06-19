@@ -129,6 +129,10 @@
                                 {
                                     <li><a class="dropdown-item py-2" asp-area="Admin" asp-controller="Admin" asp-action="Index"><i class="bi bi-shield-lock me-2 text-danger"></i>Trang Admin</a></li>
                                 }
+                                @if (User.IsInRole("Support"))
+                                {
+                                    <li><a class="dropdown-item py-2" asp-area="Support" asp-controller="Chat" asp-action="Index"><i class="bi bi-headset me-2 text-primary"></i>Kênh Hỗ Trợ</a></li>
+                                }
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Product", new { area = "" })" method="post">
@@ -181,9 +185,12 @@
                                 <span>Điện thoại Phổ thông</span> <i class="bi bi-chevron-right small text-muted"></i>
                             </a>
                             
-                            <h6 class="fw-bold text-primary mt-3 mb-2"><i class="bi bi-headphones me-1"></i>Phụ kiện</h6>
+                            <h6 class="fw-bold text-primary mt-3 mb-2"><i class="bi bi-headphones me-1"></i>Phụ kiện & Tiện ích</h6>
                             <a href="javascript:void(0)" onclick="handleMegaMenuCategory(4)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
                                 <span>Phụ kiện điện thoại</span> <i class="bi bi-chevron-right small text-muted"></i>
+                            </a>
+                            <a href="javascript:void(0)" onclick="handleMegaMenuCategory(5)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                <span>SIM Điện thoại</span> <i class="bi bi-chevron-right small text-muted"></i>
                             </a>
                             
                             <h6 class="fw-bold text-muted mt-3 mb-2" style="font-size:0.8rem;">Thương hiệu nổi bật</h6>
@@ -372,9 +379,219 @@
         </div>
     </div>
 
+    <!-- Floating Support Chat Widget -->
+    <div id="customer-chat-widget" style="position: fixed; bottom: 85px; right: 20px; z-index: 1045;">
+        <!-- Chat Bubble Button -->
+        <button id="chat-bubble-btn" class="btn btn-primary rounded-circle shadow-lg d-flex align-items-center justify-content-center"
+                style="width: 55px; height: 55px; background-color: var(--brand-primary); border: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3) !important;"
+                onclick="toggleChatBox()" title="Chat hỗ trợ trực tuyến">
+            <i class="bi bi-chat-dots-fill text-white fs-3"></i>
+        </button>
+
+        <!-- Chat Box Window -->
+        <div id="chat-box" class="card shadow-lg d-none" style="position: absolute; bottom: 65px; right: 0; width: 340px; height: 450px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 8px 30px rgba(0,0,0,0.15) !important;">
+            <!-- Chat Header -->
+            <div class="card-header text-white d-flex align-items-center justify-content-between py-3" style="background-color: var(--brand-primary); border-bottom: none;">
+                <div class="d-flex align-items-center">
+                    <div class="position-relative me-2">
+                        <i class="bi bi-chat-right-text-fill fs-4 text-warning"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle" style="margin-left: -2px; margin-top: 2px;"></span>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="font-size: 0.9rem;">Hỗ Trợ Trực Tuyến</h6>
+                        <small class="text-white-50" style="font-size: 0.72rem;">Phản hồi trực tuyến 24/7</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" style="font-size:0.75rem;" aria-label="Close" onclick="toggleChatBox()"></button>
+            </div>
+
+            @if (!SignInManager.IsSignedIn(User))
+            {
+                <!-- Unauthenticated UI Prompt -->
+                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center p-4 bg-light">
+                    <i class="bi bi-lock-fill text-warning display-5 mb-3"></i>
+                    <h6 class="fw-bold text-dark">Bạn chưa đăng nhập</h6>
+                    <p class="text-muted small mb-4" style="font-size:0.78rem;">Vui lòng đăng nhập tài khoản của bạn để bắt đầu trò chuyện với nhân viên chăm sóc khách hàng.</p>
+                    <a class="btn btn-primary rounded-pill px-4 fw-bold w-100 py-2 btn-sm" asp-area="Identity" asp-page="/Account/Login" style="background-color: var(--brand-primary); border: none;">Đăng Nhập Ngay</a>
+                    <a class="btn btn-link btn-sm mt-2 text-decoration-none text-muted" style="font-size:0.75rem;" asp-area="Identity" asp-page="/Account/Register">Hoặc đăng ký thành viên</a>
+                </div>
+            }
+            else
+            {
+                <!-- Authenticated Customer Chat Room -->
+                <div class="card-body p-0 d-flex flex-column h-100 bg-light" style="overflow: hidden;">
+                    <!-- Message container -->
+                    <div id="chat-messages-container" class="flex-grow-1 p-3 overflow-y-auto" style="height: 315px; font-size: 0.95rem; overflow-y: auto;">
+                        <div class="text-center text-muted my-3 small" id="chat-loading-placeholder">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            Đang tải lịch sử...
+                        </div>
+                    </div>
+
+                    <!-- Message input area -->
+                    <div class="p-2 border-top bg-white">
+                        <!-- Tin nhắn nhanh phía Khách hàng -->
+                        <div class="d-flex flex-wrap gap-1 mb-2 px-1 text-muted scroll-x-only" style="font-size: 0.72rem; overflow-x: auto; white-space: nowrap;">
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5" onclick="sendQuickQuestion('Điện thoại này hiện còn hàng không?')">Còn hàng không?</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5" onclick="sendQuickQuestion('Thời gian giao hàng mất bao lâu?')">Giao hàng bao lâu?</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5" onclick="sendQuickQuestion('Shop có hỗ trợ trả góp không?')">Có trả góp không?</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5" onclick="sendQuickQuestion('Chính sách bảo hành thế nào?')">Bảo hành thế nào?</span>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="chat-input-message" class="form-control border-0 rounded-pill ps-3 bg-light" placeholder="Nhập tin nhắn hỗ trợ..." style="box-shadow: none; font-size: 0.95rem; height: 42px;" onkeyup="if(event.key === 'Enter') sendChatMessage()" />
+                            <button class="btn btn-primary rounded-circle ms-2 d-flex align-items-center justify-content-center" type="button" style="width: 42px; height: 42px; background-color: var(--brand-primary); border: none;" onclick="sendChatMessage()">
+                                <i class="bi bi-send-fill text-white" style="font-size:1rem;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <script>
+        let chatConnection = null;
+        let isChatHistoryLoaded = false;
+        const currentUserId = "@(UserManager.GetUserId(User) ?? "")";
+
+        function toggleChatBox() {
+            const chatBox = document.getElementById('chat-box');
+            const chatBubble = document.getElementById('chat-bubble-btn');
+            
+            if (chatBox.classList.contains('d-none')) {
+                chatBox.classList.remove('d-none');
+                chatBubble.style.transform = "scale(0.8) rotate(90deg)";
+                
+                // Connect SignalR & Load history if logged in
+                const isLoggedIn = @(SignInManager.IsSignedIn(User).ToString().ToLower());
+                if (isLoggedIn) {
+                    loadChatHistory().then(() => {
+                        initChatSignalR();
+                    });
+                }
+            } else {
+                chatBox.classList.add('d-none');
+                chatBubble.style.transform = "scale(1) rotate(0deg)";
+            }
+        }
+
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('/api/chat/history');
+                if (response.ok) {
+                    const messages = await response.json();
+                    const container = document.getElementById('chat-messages-container');
+                    container.innerHTML = '';
+                    
+                    if (messages.length === 0) {
+                        container.innerHTML = '<div class="text-center text-muted my-4 small">Bạn chưa có tin nhắn nào. Hãy gửi tin nhắn để trò chuyện với chúng tôi nhé!</div>';
+                    } else {
+                        messages.forEach(msg => {
+                            appendMessageToUI(msg.senderId, msg.senderEmail, msg.message, msg.timestamp);
+                        });
+                        scrollToBottom();
+                    }
+                    isChatHistoryLoaded = true;
+                }
+            } catch (error) {
+                console.error("Error loading chat history:", error);
+            }
+        }
+
+        function sendQuickQuestion(messageText) {
+            const input = document.getElementById('chat-input-message');
+            if (input) {
+                input.value = messageText;
+                sendChatMessage();
+            }
+        }
+
+        function initChatSignalR() {
+            if (chatConnection) return; // Already initialized
+
+            chatConnection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub")
+                .withAutomaticReconnect()
+                .build();
+
+            chatConnection.on("ReceiveMessage", function (conversationId, senderId, senderEmail, message, timestamp, isToSupportGroup) {
+                // If it is directed to the support group, the customer connection shouldn't process it again 
+                // unless it is related to this client's conversation.
+                if (isToSupportGroup && senderId !== currentUserId) {
+                    return; // Ignore support channel broadcasts meant for staff
+                }
+                appendMessageToUI(senderId, senderEmail, message, timestamp);
+                scrollToBottom();
+            });
+
+            chatConnection.start()
+                .then(() => console.log("SignalR connected for customer chat"))
+                .catch(err => console.error("SignalR connection error:", err));
+        }
+
+        function appendMessageToUI(senderId, senderEmail, message, timestamp) {
+            const container = document.getElementById('chat-messages-container');
+            const placeholder = document.getElementById('chat-loading-placeholder');
+            if (placeholder) placeholder.remove();
+
+            // Check if it's sent by current user
+            const isOutgoing = (senderId === currentUserId);
+            const timeStr = formatChatTime(timestamp);
+
+            const messageHtml = `
+                <div class="d-flex flex-column mb-3 ${isOutgoing ? 'align-items-end' : 'align-items-start'}">
+                    <div class="small text-muted mb-1" style="font-size:0.78rem; padding: 0 6px;">${isOutgoing ? 'Bạn' : senderEmail}</div>
+                    <div class="p-3 px-3.5 shadow-sm" style="max-width: 85%; font-size:0.95rem; word-break: break-word; ${isOutgoing ? 'background-color: #0066cc; color: #ffffff; border-radius: 18px 18px 0 18px !important;' : 'background-color: #ffffff; color: #333333; border-radius: 18px 18px 18px 0 !important; border: 1px solid rgba(0,0,0,0.07);'}">
+                        ${message}
+                    </div>
+                    <small class="text-muted mt-1" style="font-size: 0.7rem; padding: 0 6px;">${timeStr}</small>
+                </div>
+            `;
+            
+            // Remove helper start text if there
+            const startText = container.querySelector('.text-center');
+            if (startText && startText.textContent.includes('chưa có tin nhắn nào')) {
+                startText.remove();
+            }
+
+            container.insertAdjacentHTML('beforeend', messageHtml);
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input-message');
+            const messageText = input.value.trim();
+            if (!messageText) return;
+
+            if (chatConnection && chatConnection.state === signalR.HubConnectionState.Connected) {
+                chatConnection.invoke("SendMessageToSupport", messageText)
+                    .then(() => {
+                        input.value = '';
+                    })
+                    .catch(err => console.error("Error sending message to support:", err));
+            } else {
+                alert("Mất kết nối với máy chủ. Vui lòng đợi trong giây lát hoặc F5 trang.");
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-messages-container');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function formatChatTime(timestampStr) {
+            if (!timestampStr) return '';
+            const date = new Date(timestampStr);
+            return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+        }
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

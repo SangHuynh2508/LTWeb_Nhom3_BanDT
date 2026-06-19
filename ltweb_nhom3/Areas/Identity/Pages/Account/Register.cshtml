@@ -36,14 +36,7 @@
                         <label asp-for="Input.ConfirmPassword">Xác nhận mật khẩu</label>
                         <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
                     </div>
-                    
-                    <div class="form-floating mb-4">
-                        <select asp-for="Input.Role" class="form-select" asp-items="@(new SelectList(Model.Roles))" aria-required="true">
-                            <option value="">-- Chọn vai trò --</option>
-                        </select>
-                        <label asp-for="Input.Role">Vai trò</label>
-                        <span asp-validation-for="Input.Role" class="text-danger"></span>
-                    </div>
+
                     
                     <div class="d-grid mb-4">
                         <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg fw-bold py-2.5">Đăng Ký Ngay</button>

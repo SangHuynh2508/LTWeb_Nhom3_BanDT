@@ -24,49 +24,33 @@
     <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
         <div class="card-body p-4">
             <h5 class="fw-bold text-dark mb-4"><i class="bi bi-grid-fill text-primary me-2"></i>Danh mục nổi bật</h5>
-            <div class="row row-cols-2 row-cols-sm-4 row-cols-md-8 g-3 text-center justify-content-center">
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3 text-center justify-content-center">
                 <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(1)" class="category-item d-block text-decoration-none">
+                    <a href="javascript:void(0)" onclick="setCategoryByName('iPhone')" class="category-item d-block text-decoration-none">
                         <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=120" alt="Điện thoại" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=120" alt="iPhone" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
                         </div>
-                        <span class="text-dark fw-semibold small d-block">Điện thoại</span>
+                        <span class="text-dark fw-semibold small d-block">iPhone</span>
                     </a>
                 </div>
                 <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(2)" class="category-item d-block text-decoration-none">
+                    <a href="javascript:void(0)" onclick="setCategoryByName('Android')" class="category-item d-block text-decoration-none">
                         <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&q=80&w=120" alt="Máy tính bảng" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                            <img src="https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&q=80&w=120" alt="Android" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
                         </div>
-                        <span class="text-dark fw-semibold small d-block">Máy tính bảng</span>
+                        <span class="text-dark fw-semibold small d-block">Android</span>
                     </a>
                 </div>
                 <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
+                    <a href="javascript:void(0)" onclick="setCategoryByName('Điện thoại phổ thông')" class="category-item d-block text-decoration-none">
                         <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=120" alt="Laptop" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                            <img src="https://images.unsplash.com/photo-1523206489230-c012c64b2b48?auto=format&fit=crop&q=80&w=120" alt="Điện thoại phổ thông" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
                         </div>
-                        <span class="text-dark fw-semibold small d-block">Laptop</span>
+                        <span class="text-dark fw-semibold small d-block">Điện thoại phổ thông</span>
                     </a>
                 </div>
                 <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
-                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&q=80&w=120" alt="Màn hình" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
-                        </div>
-                        <span class="text-dark fw-semibold small d-block">Màn hình</span>
-                    </a>
-                </div>
-                <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
-                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1587831990711-23ca6441447b?auto=format&fit=crop&q=80&w=120" alt="PC" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
-                        </div>
-                        <span class="text-dark fw-semibold small d-block">PC - Máy tính</span>
-                    </a>
-                </div>
-                <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(4)" class="category-item d-block text-decoration-none">
+                    <a href="javascript:void(0)" onclick="setCategoryByName('Phụ kiện')" class="category-item d-block text-decoration-none">
                         <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
                             <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=120" alt="Phụ kiện" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
                         </div>
@@ -74,19 +58,11 @@
                     </a>
                 </div>
                 <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
+                    <a href="javascript:void(0)" onclick="setCategoryByName('SIM')" class="category-item d-block text-decoration-none">
                         <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1562408590-e32931084e23?auto=format&fit=crop&q=80&w=120" alt="SIM FPT" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                            <img src="https://images.unsplash.com/photo-1562408590-e32931084e23?auto=format&fit=crop&q=80&w=120" alt="SIM" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
                         </div>
-                        <span class="text-dark fw-semibold small d-block">SIM FPT</span>
-                    </a>
-                </div>
-                <div class="col">
-                    <a href="javascript:void(0)" onclick="setCategory(3)" class="category-item d-block text-decoration-none">
-                        <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&q=80&w=120" alt="Đồng hồ" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
-                        </div>
-                        <span class="text-dark fw-semibold small d-block">Đồng hồ</span>
+                        <span class="text-dark fw-semibold small d-block">SIM</span>
                     </a>
                 </div>
             </div>
@@ -263,6 +239,7 @@
         };
 
         let searchTimeout;
+        let categoriesList = [];
 
         document.addEventListener('DOMContentLoaded', () => {
             // Load state from URL parameters
@@ -307,9 +284,19 @@
                 if (!response.ok) throw new Error('Failed to load categories');
                 
                 const result = await response.json();
+                categoriesList = result.data; // Store globally
                 renderCategoryFilters(result.data);
             } catch (err) {
                 console.error(err);
+            }
+        }
+
+        function setCategoryByName(name) {
+            const cat = categoriesList.find(c => c.name.toLowerCase() === name.toLowerCase());
+            if (cat) {
+                setCategory(cat.id);
+            } else {
+                setCategory(null);
             }
         }
 

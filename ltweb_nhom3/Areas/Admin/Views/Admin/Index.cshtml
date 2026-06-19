@@ -1,29 +1,100 @@
+@model ltweb_nhom3.Areas.Admin.Models.AdminDashboardViewModel
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="container mt-5">
+<div class="container mt-4">
+    <!-- Header -->
     <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
         <div>
             <h1 class="fw-bold text-dark mb-1">Admin Dashboard</h1>
-            <p class="text-muted mb-0">Hệ thống quản trị cửa hàng điện thoại</p>
+            <p class="text-muted mb-0">Hệ thống quản trị và thống kê cửa hàng điện thoại PhoneShop</p>
         </div>
-        <span class="badge text-white px-3 py-2 fw-semibold animate-pulse" style="background-color: var(--brand-primary); font-size: 0.85rem;">Quản trị viên</span>
+        <span class="badge text-white px-3 py-2 fw-semibold" style="background-color: var(--brand-primary); font-size: 0.85rem;">Quản trị viên</span>
     </div>
-    
-    <div class="row g-4">
+
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+        <!-- Doanh thu -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #0284c7, #0369a1); border-radius: 12px;">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-semibold mb-1" style="font-size:0.75rem;">Doanh Thu Thực Tế</h6>
+                        <h4 class="fw-bold mb-0">@Model.TotalRevenue.ToString("N0") đ</h4>
+                        <small class="text-white-50" style="font-size:0.65rem;">(Loại trừ đơn hàng Đã hủy)</small>
+                    </div>
+                    <div class="bg-white bg-opacity-20 p-2.5 rounded-3">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Đơn hàng -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #10b981, #047857); border-radius: 12px;">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-semibold mb-1" style="font-size:0.75rem;">Tổng Đơn Hàng</h6>
+                        <h4 class="fw-bold mb-0">@Model.TotalOrders.ToString("N0") đơn</h4>
+                        <small class="text-white-50" style="font-size:0.65rem;">Đơn đặt trên toàn hệ thống</small>
+                    </div>
+                    <div class="bg-white bg-opacity-20 p-2.5 rounded-3">
+                        <i class="bi bi-cart-check fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sản phẩm -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #f59e0b, #b45309); border-radius: 12px;">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-semibold mb-1" style="font-size:0.75rem;">Sản Phẩm Trong Kho</h6>
+                        <h4 class="fw-bold mb-0">@Model.TotalProducts.ToString("N0") mẫu</h4>
+                        <small class="text-white-50" style="font-size:0.65rem;">Điện thoại & phụ kiện</small>
+                    </div>
+                    <div class="bg-white bg-opacity-20 p-2.5 rounded-3">
+                        <i class="bi bi-phone fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khách hàng -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #64748b, #475569); border-radius: 12px;">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-semibold mb-1" style="font-size:0.75rem;">Thành Viên Đăng Ký</h6>
+                        <h4 class="fw-bold mb-0">@Model.TotalCustomers.ToString("N0") tài khoản</h4>
+                        <small class="text-white-50" style="font-size:0.65rem;">Khách hàng & nhân viên</small>
+                    </div>
+                    <div class="bg-white bg-opacity-20 p-2.5 rounded-3">
+                        <i class="bi bi-people fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation Links (Thanh quản lý hiện tại) -->
+    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-grid-fill text-primary me-2"></i>Chức Năng Quản Lý</h5>
+    <div class="row g-4 mb-4">
         <!-- Quản lý Sản phẩm -->
         <div class="col-md-6 col-lg-3">
             <div class="card h-100 shadow-sm border-0 transition-all" style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05) !important;">
                 <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                     <div>
-                        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 60px; height: 60px;">
-                            <i class="bi bi-phone fs-2 text-danger"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-phone fs-3 text-primary"></i>
                         </div>
-                        <h5 class="fw-bold text-dark mb-2">Quản Lý Sản Phẩm</h5>
-                        <p class="text-muted small mb-4">Xem danh sách, thêm, sửa, xóa sản phẩm và ảnh phụ.</p>
+                        <h6 class="fw-bold text-dark mb-1">Quản Lý Sản Phẩm</h6>
+                        <p class="text-muted small mb-3">Xem danh sách, thêm, sửa, xóa sản phẩm và ảnh phụ.</p>
                     </div>
-                    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-primary w-100 rounded-3 fw-bold py-2">
+                    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold py-2">
                         Vào Quản Lý
                     </a>
                 </div>
@@ -35,13 +106,13 @@
             <div class="card h-100 shadow-sm border-0 transition-all" style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05) !important;">
                 <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                     <div>
-                        <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 60px; height: 60px;">
-                            <i class="bi bi-grid fs-2 text-success"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-grid fs-3 text-success"></i>
                         </div>
-                        <h5 class="fw-bold text-dark mb-2">Quản Lý Danh Mục</h5>
-                        <p class="text-muted small mb-4">Quản lý các danh mục như Điện thoại, Laptop, Phụ kiện...</p>
+                        <h6 class="fw-bold text-dark mb-1">Quản Lý Danh Mục</h6>
+                        <p class="text-muted small mb-3">Quản lý các danh mục như iPhone, Android, Phụ kiện...</p>
                     </div>
-                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-primary w-100 rounded-3 fw-bold py-2">
+                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-bold py-2">
                         Vào Quản Lý
                     </a>
                 </div>
@@ -53,13 +124,13 @@
             <div class="card h-100 shadow-sm border-0 transition-all" style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05) !important;">
                 <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                     <div>
-                        <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3" style="width: 60px; height: 60px;">
-                            <i class="bi bi-cart fs-2 text-info"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-cart fs-3 text-info"></i>
                         </div>
-                        <h5 class="fw-bold text-dark mb-2">Quản Lý Đơn Hàng</h5>
-                        <p class="text-muted small mb-4">Theo dõi các đơn đặt hàng, cập nhật trạng thái giao nhận.</p>
+                        <h6 class="fw-bold text-dark mb-1">Quản Lý Đơn Hàng</h6>
+                        <p class="text-muted small mb-3">Theo dõi các đơn đặt hàng, cập nhật trạng thái giao nhận.</p>
                     </div>
-                    <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-primary w-100 rounded-3 fw-bold py-2">
+                    <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-outline-info btn-sm w-100 rounded-pill fw-bold py-2">
                         Vào Quản Lý
                     </a>
                 </div>
@@ -71,15 +142,109 @@
             <div class="card h-100 shadow-sm border-0 transition-all" style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05) !important;">
                 <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                     <div>
-                        <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-3" style="width: 60px; height: 60px;">
-                            <i class="bi bi-shield-lock fs-2 text-warning"></i>
+                        <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-3" style="width: 50px; height: 50px;">
+                            <i class="bi bi-shield-lock fs-3 text-warning"></i>
                         </div>
-                        <h5 class="fw-bold text-dark mb-2">Phân Quyền Vai Trò</h5>
-                        <p class="text-muted small mb-4">Gán vai trò Admin hoặc Thành viên cho tài khoản người dùng.</p>
+                        <h6 class="fw-bold text-dark mb-1">Phân Quyền Vai Trò</h6>
+                        <p class="text-muted small mb-3">Gán vai trò Admin, Supporter, Customer cho tài khoản.</p>
                     </div>
-                    <a asp-area="Admin" asp-controller="UserRole" asp-action="Index" class="btn btn-primary w-100 rounded-3 fw-bold py-2">
+                    <a asp-area="Admin" asp-controller="UserRole" asp-action="Index" class="btn btn-outline-warning btn-sm w-100 rounded-pill fw-bold py-2 text-dark">
                         Vào Quản Lý
                     </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tables for Analytics -->
+    <div class="row g-4 mb-5">
+        <!-- Bảng 1: Doanh thu theo trạng thái đơn -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100" style="border-radius: 12px; overflow: hidden;">
+                <div class="card-header bg-light border-bottom py-3">
+                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Thống Kê Trạng Thái Đơn Hàng</h6>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0" style="font-size:0.85rem;">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Trạng Thái</th>
+                                <th class="text-center">Số Đơn</th>
+                                <th class="text-end">Doanh Số</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var stat in Model.RevenueStatsByStatus)
+                            {
+                                var statusColor = "bg-secondary";
+                                if (stat.Status == "Đã giao" || stat.Status == "Thành công") statusColor = "bg-success";
+                                else if (stat.Status == "Đang xử lý") statusColor = "bg-warning text-dark";
+                                else if (stat.Status == "Đang giao hàng") statusColor = "bg-info";
+                                else if (stat.Status == "Đã hủy") statusColor = "bg-danger";
+
+                                <tr>
+                                    <td>
+                                        <span class="badge @statusColor px-2.5 py-1.5">@stat.Status</span>
+                                    </td>
+                                    <td class="text-center fw-semibold">@stat.OrderCount</td>
+                                    <td class="text-end fw-bold">@stat.TotalAmount.ToString("N0") đ</td>
+                                </tr>
+                            }
+                            @if (Model.RevenueStatsByStatus.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">Chưa có dữ liệu giao dịch.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng 2: 5 Đơn hàng mới nhất -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100" style="border-radius: 12px; overflow: hidden;">
+                <div class="card-header bg-light border-bottom py-3">
+                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-success"></i>Đơn Hàng Mới Nhất</h6>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0" style="font-size:0.85rem;">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Mã</th>
+                                <th>Khách Hàng</th>
+                                <th>Ngày Đặt</th>
+                                <th class="text-end">Tổng Tiền</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td class="fw-bold">#@order.Id</td>
+                                    <td>
+                                        <div class="fw-semibold">@order.CustomerName</div>
+                                        <small class="text-muted">@order.PhoneNumber</small>
+                                    </td>
+                                    <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-end fw-bold text-success">@order.TotalAmount.ToString("N0") đ</td>
+                                    <td class="text-center">
+                                        <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@order.Id" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+                                            Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            @if (Model.RecentOrders.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">Chưa có đơn đặt hàng nào gần đây.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

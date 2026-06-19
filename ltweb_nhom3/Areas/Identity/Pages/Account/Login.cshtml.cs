@@ -119,9 +119,16 @@ public class LoginModel : PageModel
             {
                 _logger.LogInformation("User logged in.");
                 var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user != null && (await _userManager.IsInRoleAsync(user, "Admin") || await _userManager.IsInRoleAsync(user, "admin")))
+                if (user != null)
                 {
-                    return RedirectToAction("Index", "Admin", new { area = "Admin" });
+                    if (await _userManager.IsInRoleAsync(user, "Admin") || await _userManager.IsInRoleAsync(user, "admin"))
+                    {
+                        return RedirectToAction("Index", "Admin", new { area = "Admin" });
+                    }
+                    if (await _userManager.IsInRoleAsync(user, "Support"))
+                    {
+                        return RedirectToAction("Index", "Chat", new { area = "Support" });
+                    }
                 }
                 return LocalRedirect(returnUrl);
             }

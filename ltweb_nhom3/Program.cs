@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using ltweb_nhom3.DataAccess;
 using ltweb_nhom3.Data;
 using ltweb_nhom3.Models;
+using ltweb_nhom3.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultUI()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddRazorPages();
+builder.Services.AddSignalR();
 builder.Services.AddScoped<IProductRepository, EFProductRepository>();
 builder.Services.AddScoped<ICategoryRepository, EFCategoryRepository>();
 builder.Services.AddScoped<ICartRepository, EFCartRepository>();
@@ -82,7 +84,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
+app.MapHub<ChatHub>("/chatHub");
 app.MapControllers(); // Web API routes
 
 app.Run();

@@ -1,0 +1,479 @@
+@using Microsoft.AspNetCore.Identity
+@using ltweb_nhom3.Data
+@inject UserManager<ApplicationUser> UserManager
+@{
+    Layout = null; // Giao diện độc lập hoàn toàn, không chung đụng với trang Admin hay xem hàng hóa
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support Workspace - PhoneShop</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ltweb_nhom3.styles.css" asp-append-version="true" />
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background-color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .support-header {
+            background-color: #0f172a;
+            color: #ffffff;
+            height: 60px;
+            border-bottom: 2px solid var(--brand-primary);
+        }
+        .workspace-container {
+            height: calc(100vh - 60px);
+        }
+        .conversation-panel {
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            height: 100%;
+        }
+        .chat-panel {
+            background-color: #f1f5f9;
+            height: 100%;
+            border-right: 1px solid #e2e8f0;
+        }
+        .profile-panel {
+            background-color: #ffffff;
+            height: 100%;
+        }
+        .list-group-item.active {
+            background-color: #0066cc !important;
+            border-color: #0066cc !important;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header độc lập tập trung hoàn toàn vào Support -->
+    <header class="support-header d-flex align-items-center justify-content-between px-4 shadow-sm">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-headset text-warning fs-3 animate-pulse"></i>
+            <h5 class="mb-0 fw-bold tracking-wide text-white">PHONESHOP <span class="text-warning">SUPPORT HUB</span></h5>
+            <span class="badge bg-success rounded-pill ms-2" style="font-size:0.65rem; padding: 4px 8px;">Workspace Online</span>
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end d-none d-sm-block">
+                <small class="text-white-50 d-block" style="font-size:0.7rem;">Nhân viên hỗ trợ</small>
+                <span class="fw-semibold text-white" style="font-size:0.85rem;">@User.Identity?.Name</span>
+            </div>
+            
+            <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3 transition-all" style="font-size:0.8rem; border-color: rgba(255,255,255,0.3);">
+                    <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Thân giao diện chia 3 cột chuyên nghiệp -->
+    <div class="container-fluid p-0 workspace-container">
+        <div class="row g-0 h-100">
+            <!-- Cột 1 (Trái): Danh sách cuộc trò chuyện -->
+            <div class="col-md-3 conversation-panel d-flex flex-column">
+                <div class="p-3 bg-light border-bottom">
+                    <h6 class="fw-bold mb-3 text-secondary d-flex align-items-center gap-2" style="font-size: 0.85rem;">
+                        <i class="bi bi-chat-left-dots-fill text-primary"></i> Cuộc hội thoại gần đây
+                    </h6>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="conversation-search" class="form-control border-start-0 ps-0 bg-white" placeholder="Tìm theo email..." onkeyup="filterConversations()" style="box-shadow: none; font-size: 0.8rem; height: 35px;" />
+                    </div>
+                </div>
+
+                <div id="conversation-list" class="list-group list-group-flush flex-grow-1 overflow-y-auto" style="overflow-y: auto;">
+                    <div class="text-center text-muted my-5">
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        Đang tải...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột 2 (Giữa): Màn hình Chat & Tin nhắn nhanh -->
+            <div class="col-md-6 chat-panel d-flex flex-column">
+                <!-- Trạng thái trống (khi chưa chọn khách hàng) -->
+                <div id="chat-empty-state" class="d-flex flex-column align-items-center justify-content-center text-center p-5 flex-grow-1 h-100">
+                    <i class="bi bi-headset text-muted display-2 mb-3"></i>
+                    <h4 class="fw-bold text-slate-800">Support Chat Workspace</h4>
+                    <p class="text-muted" style="max-width: 420px; font-size: 0.85rem;">Chọn một cuộc trò chuyện từ danh sách bên trái để bắt đầu trả lời khách hàng trực tuyến.</p>
+                </div>
+
+                <!-- Màn hình chat chính -->
+                <div id="chat-active-state" class="d-none d-flex flex-column h-100" style="overflow: hidden;">
+                    <!-- Header cuộc hội thoại -->
+                    <div class="bg-white border-bottom py-2.5 px-4 d-flex align-items-center shadow-sm">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 38px; height: 38px;">
+                            <i class="bi bi-person-circle fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold text-dark" id="active-customer-email" style="font-size: 1.1rem;">customer@gmail.com</h5>
+                            <small class="text-success" style="font-size: 0.7rem;"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Trực tuyến</small>
+                        </div>
+                    </div>
+
+                    <!-- Tin nhắn -->
+                    <div id="support-chat-messages" class="flex-grow-1 p-4 overflow-y-auto" style="overflow-y: auto;">
+                        <!-- Messages dynamically rendered -->
+                    </div>
+
+                    <!-- Quick Replies & Message Input -->
+                    <div class="p-3 border-top bg-white shadow-sm">
+                        <!-- Tin nhắn nhanh của Support -->
+                        <div class="d-flex flex-wrap gap-1 mb-2 px-1 text-muted" style="font-size: 0.82rem; overflow-x: auto; white-space: nowrap;">
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5 px-2.5" onclick="useQuickReply('Dạ PhoneShop xin chào! Em có thể hỗ trợ gì cho mình ạ?')">Chào khách</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5 px-2.5" onclick="useQuickReply('Dạ máy mình đang gặp tình trạng như thế nào vậy ạ?')">Hỏi lỗi máy</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5 px-2.5" onclick="useQuickReply('Sản phẩm này hiện bên em vẫn còn hàng sẵn tại store ạ.')">Báo còn hàng</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5 px-2.5" onclick="useQuickReply('Dạ mình vui lòng đợi trong giây lát, để em kiểm tra lại trên hệ thống nhé!')">Chờ kiểm tra</span>
+                            <span class="badge bg-light text-dark border cursor-pointer hover-danger-badge py-1.5 px-2.5" onclick="useQuickReply('Dạ PhoneShop xin cảm ơn! Nếu có thêm thắc mắc gì mình cứ nhắn em nhé!')">Lời kết</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <input type="text" id="support-chat-input" class="form-control border-0 bg-light rounded-pill ps-4" placeholder="Nhập tin nhắn phản hồi..." style="box-shadow: none; height: 46px; font-size: 0.95rem;" onkeyup="if(event.key === 'Enter') sendSupportMessage()" />
+                            <button class="btn btn-primary rounded-circle ms-2 d-flex align-items-center justify-content-center" type="button" style="width: 46px; height: 46px; background-color: #0066cc; border: none;" onclick="sendSupportMessage()">
+                                <i class="bi bi-send-fill text-white fs-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột 3 (Phải): Thông tin khách hàng & Đơn hàng -->
+            <div class="col-md-3 profile-panel d-flex flex-column" id="profile-card-container">
+                <div class="p-3 bg-light border-bottom text-center">
+                    <h6 class="fw-bold mb-0 text-secondary" style="font-size: 0.85rem;"><i class="bi bi-info-circle-fill me-1"></i> Hồ sơ khách hàng</h6>
+                </div>
+                
+                <div id="profile-content-empty" class="d-flex flex-column align-items-center justify-content-center text-center p-4 flex-grow-1 text-muted">
+                    <i class="bi bi-person-badge fs-2 mb-2"></i>
+                    <small>Chọn cuộc trò chuyện để xem hồ sơ chi tiết của khách hàng.</small>
+                </div>
+
+                <div id="profile-content-active" class="d-none p-3 overflow-y-auto flex-grow-1" style="font-size: 0.82rem;">
+                    <!-- Thông tin liên hệ -->
+                    <div class="card border-0 bg-light mb-3" style="border-radius: 8px;">
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold mb-2 text-dark" style="font-size:0.8rem;"><i class="bi bi-person-fill me-1"></i>Liên hệ</h6>
+                            <div class="mb-2">
+                                <span class="text-muted d-block" style="font-size:0.72rem;">Email:</span>
+                                <span class="fw-bold text-dark text-break" id="profile-email">customer@gmail.com</span>
+                            </div>
+                            <div>
+                                <span class="text-muted d-block" style="font-size:0.72rem;">Số điện thoại:</span>
+                                <span class="fw-bold text-dark" id="profile-phone">Chưa cung cấp</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lịch sử mua hàng -->
+                    <div>
+                        <h6 class="fw-bold mb-2 text-dark" style="font-size:0.8rem;"><i class="bi bi-bag-check-fill me-1 text-success"></i> Đơn hàng gần đây (Tối đa 5)</h6>
+                        <div id="profile-orders-list" class="d-flex flex-column gap-2">
+                            <!-- Orders dynamically rendered -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>
+        let supportConnection = null;
+        let activeCustomerId = null;
+        let activeCustomerEmail = "";
+        let conversationsData = [];
+        const currentUserId = "@(UserManager.GetUserId(User))";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadConversations();
+            initSupportSignalR();
+        });
+
+        // 1. Tải danh sách cuộc trò chuyện
+        async function loadConversations() {
+            try {
+                const response = await fetch('/api/chat/support/conversations');
+                if (response.ok) {
+                    conversationsData = await response.json();
+                    renderConversationsList();
+                }
+            } catch (error) {
+                console.error("Error loading conversations:", error);
+            }
+        }
+
+        // Render danh sách hội thoại
+        function renderConversationsList() {
+            const listContainer = document.getElementById('conversation-list');
+            listContainer.innerHTML = '';
+            
+            if (conversationsData.length === 0) {
+                listContainer.innerHTML = '<div class="text-center text-muted my-5 small">Không có cuộc trò chuyện nào gần đây.</div>';
+                return;
+            }
+
+            const searchQuery = document.getElementById('conversation-search').value.toLowerCase().trim();
+
+            conversationsData.forEach(c => {
+                if (searchQuery && !c.customerEmail.toLowerCase().includes(searchQuery)) {
+                    return;
+                }
+
+                const isActive = (c.customerId === activeCustomerId);
+                const hasUnread = (c.unreadCount > 0 && !isActive);
+                const timeStr = formatListTime(c.lastMessageTime);
+
+                const itemHtml = `
+                    <button class="list-group-item list-group-item-action border-bottom p-3 text-start position-relative ${isActive ? 'active' : ''}" 
+                            onclick="selectCustomer('${c.customerId}', '${c.customerEmail}')">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-truncate ${isActive ? 'text-white' : 'text-dark'}" style="max-width: 75%; font-size: 0.9rem;">${c.customerEmail}</span>
+                            <small class="${isActive ? 'text-white-50' : 'text-muted'}" style="font-size:0.65rem;">${timeStr}</small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-truncate small ${isActive ? 'text-white-50' : 'text-slate-500'}" style="max-width: 80%; font-size: 0.75rem;">${c.lastMessage}</span>
+                            ${hasUnread ? `<span class="badge bg-danger rounded-pill shadow-sm" style="font-size:0.65rem;">${c.unreadCount}</span>` : ''}
+                        </div>
+                    </button>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', itemHtml);
+            });
+        }
+
+        function filterConversations() {
+            renderConversationsList();
+        }
+
+        // 2. Chọn khách hàng
+        async function selectCustomer(customerId, customerEmail) {
+            activeCustomerId = customerId;
+            activeCustomerEmail = customerEmail;
+
+            // Kích hoạt view chính
+            document.getElementById('chat-empty-state').classList.add('d-none');
+            document.getElementById('chat-active-state').classList.remove('d-none');
+            document.getElementById('active-customer-email').textContent = customerEmail;
+
+            // Kích hoạt panel hồ sơ
+            document.getElementById('profile-content-empty').classList.add('d-none');
+            document.getElementById('profile-content-active').classList.remove('d-none');
+
+            // Gọi tải lịch sử nhắn tin và hồ sơ
+            await loadMessagesHistory(customerId);
+            await loadCustomerProfile(customerId);
+
+            // Reload lại danh sách bên trái để update trạng thái đã đọc
+            await loadConversations();
+        }
+
+        // Tải lịch sử nhắn tin
+        async function loadMessagesHistory(customerId) {
+            const messagesContainer = document.getElementById('support-chat-messages');
+            messagesContainer.innerHTML = `
+                <div class="text-center text-muted my-5">
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Đang tải lịch sử...
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`/api/chat/support/history/${customerId}`);
+                if (response.ok) {
+                    const messages = await response.json();
+                    messagesContainer.innerHTML = '';
+                    
+                    if (messages.length === 0) {
+                        messagesContainer.innerHTML = '<div class="text-center text-muted my-4 small">Chưa có tin nhắn nào.</div>';
+                    } else {
+                        messages.forEach(msg => {
+                            appendMessageToUI(msg.senderId, msg.senderEmail, msg.message, msg.timestamp);
+                        });
+                        scrollToBottom();
+                    }
+                }
+            } catch (error) {
+                console.error("Error loading chat history:", error);
+            }
+        }
+
+        // Tải hồ sơ khách hàng & danh sách đơn hàng
+        async function loadCustomerProfile(customerId) {
+            document.getElementById('profile-email').textContent = activeCustomerEmail;
+            const phoneSpan = document.getElementById('profile-phone');
+            const ordersContainer = document.getElementById('profile-orders-list');
+            
+            phoneSpan.textContent = "Đang tải...";
+            ordersContainer.innerHTML = '<small class="text-muted text-center py-3">Đang tải lịch sử đơn hàng...</small>';
+
+            try {
+                const response = await fetch(`/api/chat/support/customer-info/${customerId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    phoneSpan.textContent = data.phoneNumber || "Chưa cung cấp";
+                    
+                    ordersContainer.innerHTML = '';
+                    if (!data.orders || data.orders.length === 0) {
+                        ordersContainer.innerHTML = '<div class="text-muted py-2 text-center" style="font-size:0.75rem;">Chưa mua sản phẩm nào.</div>';
+                    } else {
+                        data.orders.forEach(order => {
+                            let statusBadgeClass = 'bg-secondary';
+                            if (order.status === 'Đã giao' || order.status === 'Thành công') statusBadgeClass = 'bg-success';
+                            else if (order.status === 'Đang xử lý') statusBadgeClass = 'bg-warning text-dark';
+                            else if (order.status === 'Đã hủy') statusBadgeClass = 'bg-danger';
+
+                            const orderHtml = `
+                                <div class="p-2.5 border rounded-3 bg-white hover-shadow-sm transition-all" style="font-size:0.75rem;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold text-primary">Đơn #${order.id}</span>
+                                        <span class="badge ${statusBadgeClass}" style="font-size:0.6rem;">${order.status}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-muted" style="font-size:0.7rem;">
+                                        <span>Ngày: ${order.orderDate}</span>
+                                        <span class="fw-bold text-dark">${order.totalAmount.toLocaleString('vi-VN')} đ</span>
+                                    </div>
+                                </div>
+                            `;
+                            ordersContainer.insertAdjacentHTML('beforeend', orderHtml);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error("Error loading customer profile:", error);
+                phoneSpan.textContent = "Lỗi tải dữ liệu";
+                ordersContainer.innerHTML = '<small class="text-danger">Lỗi tải danh sách đơn hàng.</small>';
+            }
+        }
+
+        // 3. Khởi tạo SignalR
+        function initSupportSignalR() {
+            supportConnection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub")
+                .withAutomaticReconnect()
+                .build();
+
+            supportConnection.on("ReceiveMessage", function (conversationId, senderId, senderEmail, message, timestamp, isToSupportGroup) {
+                // Load lại danh sách bên trái
+                loadConversations();
+
+                // Append tin nhắn nếu cuộc hội thoại khớp với khách đang mở
+                if (conversationId === activeCustomerId) {
+                    appendMessageToUI(senderId, senderEmail, message, timestamp);
+                    scrollToBottom();
+                    
+                    // Nếu là tin nhắn từ khách gửi đến, đánh dấu đã đọc trên DB
+                    if (senderId === activeCustomerId) {
+                        fetch(`/api/chat/support/history/${activeCustomerId}`);
+                        // Đồng thời reload đơn hàng nhỡ khách vừa mua xong có đơn mới
+                        loadCustomerProfile(activeCustomerId);
+                    }
+                }
+            });
+
+            supportConnection.start()
+                .then(() => console.log("SignalR connected for Support Workspace"))
+                .catch(err => console.error("SignalR connection error:", err));
+        }
+
+        // Đẩy tin nhắn lên khung chat UI
+        function appendMessageToUI(senderId, senderEmail, message, timestamp) {
+            const container = document.getElementById('support-chat-messages');
+            
+            const placeholder = container.querySelector('.text-center');
+            if (placeholder) placeholder.remove();
+
+            // Nếu người gửi thực tế không phải khách hàng đang active -> Outgoing (của hỗ trợ)
+            const isOutgoing = (senderId !== activeCustomerId);
+            const timeStr = formatChatTime(timestamp);
+
+            const messageHtml = `
+                <div class="d-flex flex-column mb-3 ${isOutgoing ? 'align-items-end' : 'align-items-start'}">
+                    <div class="small text-muted mb-1" style="font-size:0.78rem; padding: 0 6px;">${isOutgoing ? `${senderEmail} (Support)` : senderEmail}</div>
+                    <div class="p-3 px-3.5 shadow-sm text-break" style="max-width: 70%; font-size:0.95rem; ${isOutgoing ? 'background-color: #0066cc; color: #ffffff; border-radius: 18px 18px 0 18px !important;' : 'background-color: #ffffff; color: #333333; border-radius: 18px 18px 18px 0 !important; border: 1px solid rgba(0,0,0,0.07);'}">
+                        ${message}
+                    </div>
+                    <small class="text-muted mt-1" style="font-size: 0.7rem; padding: 0 6px;">${timeStr}</small>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', messageHtml);
+        }
+
+        // Gửi tin nhắn phản hồi
+        function sendSupportMessage() {
+            const input = document.getElementById('support-chat-input');
+            const messageText = input.value.trim();
+            if (!messageText || !activeCustomerId) return;
+
+            if (supportConnection && supportConnection.state === signalR.HubConnectionState.Connected) {
+                supportConnection.invoke("SendMessageToCustomer", activeCustomerId, messageText)
+                    .then(() => {
+                        input.value = '';
+                    })
+                    .catch(err => console.error("Error sending response:", err));
+            } else {
+                alert("Mất kết nối với máy chủ SignalR.");
+            }
+        }
+
+        // Sử dụng câu trả lời mẫu nhanh
+        function useQuickReply(text) {
+            const input = document.getElementById('support-chat-input');
+            if (input) {
+                input.value = text;
+                input.focus();
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('support-chat-messages');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function formatChatTime(timestampStr) {
+            if (!timestampStr) return '';
+            const date = new Date(timestampStr);
+            return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+        }
+
+        function formatListTime(timestampStr) {
+            if (!timestampStr) return '';
+            const date = new Date(timestampStr);
+            const now = new Date();
+            
+            if (date.toDateString() === now.toDateString()) {
+                return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            }
+            return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+        }
+    </script>
+</body>
+</html>
