@@ -23,7 +23,7 @@
     <!-- Danh mục nổi bật -->
     <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
         <div class="card-body p-4">
-            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-grid-fill text-danger me-2"></i>Danh mục nổi bật</h5>
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-grid-fill text-primary me-2"></i>Danh mục nổi bật</h5>
             <div class="row row-cols-2 row-cols-sm-4 row-cols-md-8 g-3 text-center justify-content-center">
                 <div class="col">
                     <a href="javascript:void(0)" onclick="setCategory(1)" class="category-item d-block text-decoration-none">
@@ -109,14 +109,14 @@
                 </span>
                 <input type="text" id="search-input" class="form-control border-start-0 ps-0" 
                        placeholder="Tìm kiếm sản phẩm..." oninput="handleSearchInput(this.value)" />
-                <button class="btn btn-warning fw-semibold px-4" onclick="triggerSearch()">Tìm</button>
+                <button class="btn btn-primary fw-semibold px-4" onclick="triggerSearch()">Tìm</button>
             </div>
         </div>
     </div>
 
     <!-- Loading Spinner & Skeletons -->
     <div id="loading-container" class="d-none py-5 text-center">
-        <div class="spinner-border text-warning" role="status" style="width: 3rem; height: 3rem;">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
             <span class="visually-hidden">Đang tải...</span>
         </div>
         <p class="text-muted mt-2">Đang tải danh sách sản phẩm...</p>
@@ -149,7 +149,7 @@
     <div id="cart-toast" class="toast align-items-center text-white bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body">
-                <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
                 <span id="toast-message">Đã thêm sản phẩm vào giỏ hàng.</span>
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -167,8 +167,8 @@
     }
     .category-item:hover .category-icon-wrapper {
         transform: translateY(-5px);
-        background-color: #ffeef0 !important; /* Light red tint on hover */
-        box-shadow: 0 4px 12px rgba(203, 28, 34, 0.15);
+        background-color: var(--brand-primary-light) !important; /* Light brand primary tint on hover */
+        box-shadow: 0 4px 12px rgba(194, 65, 12, 0.15);
     }
     .category-icon-wrapper img {
         transition: transform 0.25s ease;
@@ -177,10 +177,10 @@
         transform: scale(1.08);
     }
     .active-filter {
-        background-color: #ffc107 !important;
-        border-color: #ffc107 !important;
-        color: #212529 !important;
-        box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+        background-color: var(--brand-teal) !important;
+        border-color: var(--brand-teal) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
     }
     .btn-filter {
         background-color: #f8f9fa;
@@ -221,6 +221,11 @@
     .btn-buy:active {
         transform: scale(0.95);
     }
+    .btn-buy:hover {
+        background-color: var(--brand-primary) !important;
+        border-color: var(--brand-primary) !important;
+        color: #ffffff !important;
+    }
     /* Smooth pagination layout */
     .page-link {
         color: #212529;
@@ -232,9 +237,9 @@
         background-color: #e9ecef;
     }
     .page-item.active .page-link {
-        background-color: #ffc107;
-        border-color: #ffc107;
-        color: #212529;
+        background-color: var(--brand-primary) !important;
+        border-color: var(--brand-primary) !important;
+        color: #ffffff !important;
     }
     .page-item.disabled .page-link {
         background-color: #f8f9fa;
@@ -383,7 +388,7 @@
                     : `<div class="bg-light d-flex align-items-center justify-content-center w-100 h-100"><i class="bi bi-image text-muted" style="font-size:3rem;"></i></div>`;
 
                 const adminBtn = isAdmin 
-                    ? `<a href="/Product/Update/${p.id}" class="btn btn-outline-warning btn-sm" title="Sửa"><i class="bi bi-pencil"></i></a>`
+                    ? `<a href="/Product/Update/${p.id}" class="btn btn-outline-primary btn-sm" title="Sửa"><i class="bi bi-pencil"></i></a>`
                     : '';
 
                 const buyAction = isAuthenticated 

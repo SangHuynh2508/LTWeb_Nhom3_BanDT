@@ -14,8 +14,8 @@
     <link rel="stylesheet" href="~/ltweb_nhom3.styles.css" asp-append-version="true" />
     <style>
         .navbar-ecom {
-            background-color: #cb1c22; /* FPT Shop Red */
-            border-bottom: 2px solid #b5151a !important;
+            background-color: var(--brand-primary);
+            border-bottom: 2px solid var(--brand-primary-hover) !important;
         }
         .navbar-ecom .navbar-brand {
             color: #ffffff !important;
@@ -25,7 +25,7 @@
             color: #ffffff !important;
         }
         .navbar-ecom .nav-link:hover {
-            color: #ffcccc !important;
+            color: var(--brand-primary-light) !important;
         }
         .no-caret::after {
             display: none !important;
@@ -43,8 +43,8 @@
             transition: all 0.2s ease;
         }
         .mega-menu-link:hover {
-            background-color: #ffeef0;
-            color: #cb1c22 !important;
+            background-color: var(--brand-primary-light);
+            color: var(--brand-primary) !important;
             padding-left: 12px !important;
         }
         .hover-danger-badge {
@@ -52,15 +52,15 @@
             cursor: pointer;
         }
         .hover-danger-badge:hover {
-            background-color: #cb1c22 !important;
+            background-color: var(--brand-primary) !important;
             color: #ffffff !important;
-            border-color: #cb1c22 !important;
+            border-color: var(--brand-primary) !important;
         }
         .hover-text-danger {
             transition: color 0.2s ease;
         }
         .hover-text-danger:hover {
-            color: #cb1c22 !important;
+            color: var(--brand-primary) !important;
         }
         .cursor-pointer {
             cursor: pointer;
@@ -91,7 +91,7 @@
                                placeholder="Nhập tên điện thoại, phụ kiện... cần tìm" 
                                style="box-shadow: none; font-size: 0.85rem; height: 36px;"
                                onkeyup="if(event.key === 'Enter') doNavbarSearch(this.value)" />
-                        <button class="btn border-0 text-danger bg-transparent" type="button" style="padding-right: 12px;"
+                        <button class="btn border-0 text-primary bg-transparent" type="button" style="padding-right: 12px;"
                                 onclick="doNavbarSearch(document.getElementById('navbar-search-input').value)">
                             <i class="bi bi-search fs-5"></i>
                         </button>
@@ -150,7 +150,7 @@
                        style="background-color: #1a1a1a; border-radius: 50px; font-size: 0.85rem; height: 40px; transition: all 0.2s;">
                         <i class="bi bi-cart-fill fs-5"></i>
                         <span class="fw-semibold d-none d-sm-inline">Giỏ hàng</span>
-                        <span class="badge bg-danger rounded-pill cart-count-badge" style="font-size: 0.7rem;">0</span>
+                        <span class="badge bg-success rounded-pill cart-count-badge" style="font-size: 0.7rem;">0</span>
                     </a>
                 </div>
             </div>
@@ -158,13 +158,13 @@
 
         <!-- Mega Menu -->
         <div id="mega-menu" class="mega-menu d-none position-absolute w-100 bg-white shadow-lg" 
-             style="left: 0; z-index: 1040; border-bottom: 4px solid #cb1c22; border-radius: 0 0 16px 16px; margin-top: -16px; transition: all 0.3s ease;">
+             style="left: 0; z-index: 1040; border-bottom: 4px solid var(--brand-primary); border-radius: 0 0 16px 16px; margin-top: -16px; transition: all 0.3s ease;">
             <div class="container py-4">
                 <div class="row">
                     <!-- Cột bên trái: Danh mục chính -->
                     <div class="col-md-3 border-end">
                         <div class="d-flex flex-column gap-2">
-                            <h6 class="fw-bold text-danger mb-2"><i class="bi bi-phone me-1"></i>Điện thoại</h6>
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-phone me-1"></i>Điện thoại</h6>
                             <a href="javascript:void(0)" onclick="handleMegaMenuCategory(1)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
                                 <span>iPhone (Apple)</span> <i class="bi bi-chevron-right small text-muted"></i>
                             </a>
@@ -175,7 +175,7 @@
                                 <span>Điện thoại Phổ thông</span> <i class="bi bi-chevron-right small text-muted"></i>
                             </a>
                             
-                            <h6 class="fw-bold text-danger mt-3 mb-2"><i class="bi bi-headphones me-1"></i>Phụ kiện</h6>
+                            <h6 class="fw-bold text-primary mt-3 mb-2"><i class="bi bi-headphones me-1"></i>Phụ kiện</h6>
                             <a href="javascript:void(0)" onclick="handleMegaMenuCategory(4)" class="mega-menu-link px-2 py-1.5 rounded text-decoration-none text-dark d-flex align-items-center justify-content-between">
                                 <span>Phụ kiện điện thoại</span> <i class="bi bi-chevron-right small text-muted"></i>
                             </a>
@@ -208,7 +208,7 @@
                             </div>
                             <div class="col" onclick="handleMegaMenuSearch('Redmi')">
                                 <div class="p-2 border rounded-3 bg-light cursor-pointer hover-shadow-sm transition-all" style="transition: all 0.2s ease;">
-                                    <i class="bi bi-lightning-charge-fill text-danger fs-5"></i>
+                                    <i class="bi bi-lightning-charge-fill text-primary fs-5"></i>
                                     <span class="d-block small fw-bold mt-1">Redmi Giá Tốt</span>
                                 </div>
                             </div>
@@ -239,7 +239,7 @@
                         <h6 class="fw-bold text-dark mb-3">Dịch vụ & Tiện ích</h6>
                         <div class="d-flex flex-column gap-2">
                             <div class="p-2 border rounded bg-light d-flex align-items-center gap-2 cursor-pointer hover-shadow-sm transition-all" style="font-size:0.85rem; transition: all 0.2s ease;">
-                                <i class="bi bi-arrow-repeat text-danger fs-5"></i>
+                                <i class="bi bi-arrow-repeat text-primary fs-5"></i>
                                 <div>
                                     <div class="fw-bold">Thu cũ đổi mới</div>
                                     <div class="text-muted small">iPhone giá tốt nhất</div>
@@ -253,7 +253,7 @@
                                 </div>
                             </div>
                             <div class="p-2 border rounded bg-light d-flex align-items-center gap-2 cursor-pointer hover-shadow-sm transition-all" style="font-size:0.85rem; transition: all 0.2s ease;">
-                                <i class="bi bi-credit-card text-primary fs-5"></i>
+                                <i class="bi bi-credit-card text-info fs-5"></i>
                                 <div>
                                     <div class="fw-bold">Sim thẻ & Thanh toán</div>
                                     <div class="text-muted small">Tiện ích siêu tốc</div>

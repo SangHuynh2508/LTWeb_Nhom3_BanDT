@@ -1,3 +1,42 @@
+:root {
+  /* Brand color tokens - Split-Complementary Scheme */
+  --brand-primary: #c2410c;         /* Terracotta base (warm orange-red) */
+  --brand-primary-hover: #9a3412;   /* Darker terracotta */
+  --brand-primary-light: #ffedd5;   /* Very light warm terracotta tint */
+  
+  --brand-teal: #0f766e;            /* Split complement 1 (deep forest teal) */
+  --brand-teal-hover: #115e59;
+  --brand-teal-light: #ccfbf1;      /* Light teal tint */
+  
+  --brand-blue: #1d4ed8;            /* Split complement 2 (deep cobalt blue) */
+  --brand-blue-hover: #1e40af;
+  --brand-blue-light: #dbeafe;      /* Light blue tint */
+
+  /* Override Bootstrap 5 theme variables */
+  --bs-primary: var(--brand-primary);
+  --bs-primary-rgb: 194, 65, 12;    /* 194, 65, 12 is rgb of #c2410c */
+  --bs-link-color: var(--brand-primary);
+  --bs-link-hover-color: var(--brand-primary-hover);
+  
+  --bs-success: var(--brand-teal);
+  --bs-success-rgb: 15, 118, 110;   /* 15, 118, 110 is rgb of #0f766e */
+  --bs-info: var(--brand-blue);
+  --bs-info-rgb: 29, 78, 216;       /* 29, 78, 216 is rgb of #1d4ed8 */
+}
+
+/* Custom button styled with brand variables */
+.btn-brand-primary {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+  transition: all 0.2s ease-in-out;
+}
+.btn-brand-primary:hover {
+  background-color: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: #fff;
+}
+
 html {
   font-size: 14px;
 }
