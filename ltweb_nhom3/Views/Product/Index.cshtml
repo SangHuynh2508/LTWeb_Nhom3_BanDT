@@ -1,7 +1,7 @@
 @model IEnumerable<ltweb_nhom3.Models.Product>
 
 @{
-    ViewData["Title"] = "Điện Thoại";
+    ViewData["Title"] = "Cửa Hàng Điện Thoại";
     Layout = "_LayoutEcommerce";
 }
 
@@ -44,7 +44,7 @@
                 <div class="col">
                     <a href="javascript:void(0)" onclick="setCategory(null)" class="category-item d-block text-decoration-none">
                         <div class="category-icon-wrapper mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; border-radius: 50%; background-color: #f8f9fa; transition: all 0.25s;">
-                            <img src="https://images.unsplash.com/photo-1496181130204-7552cc14ac41?auto=format&fit=crop&q=80&w=120" alt="Laptop" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
+                            <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=120" alt="Laptop" class="img-fluid rounded-circle" style="width: 55px; height: 55px; object-fit: cover;" />
                         </div>
                         <span class="text-dark fw-semibold small d-block">Laptop</span>
                     </a>
@@ -391,9 +391,11 @@
                     ? `<a href="/Product/Update/${p.id}" class="btn btn-outline-primary btn-sm" title="Sửa"><i class="bi bi-pencil"></i></a>`
                     : '';
 
-                const buyAction = isAuthenticated 
-                    ? `onclick="handleAddToCart(${p.id}, '${p.name}')"`
-                    : `onclick="window.location.href='${loginUrl}'"`;
+                const buyButton = isAdmin
+                    ? ''
+                    : `<button class="btn btn-outline-secondary btn-sm btn-buy w-100 rounded-3 fw-semibold transition-all" style="border-color: #ccc; color: #333;" onclick="handleAddToCart(${p.id}, '${p.name}')">
+                           <i class="bi bi-cart me-1"></i>Thêm vào giỏ hàng
+                       </button>`;
 
                 html += `
                     <div class="col">
@@ -412,9 +414,7 @@
                             </div>
                             <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3">
                                 <div class="d-flex flex-column gap-2">
-                                    <button class="btn btn-outline-secondary btn-sm btn-buy w-100 rounded-3 fw-semibold transition-all" style="border-color: #ccc; color: #333;" ${buyAction}>
-                                        <i class="bi bi-cart me-1"></i>Thêm vào giỏ hàng
-                                    </button>
+                                    ${buyButton}
                                     ${adminBtn}
                                 </div>
                             </div>

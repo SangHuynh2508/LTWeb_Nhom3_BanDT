@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PhoneShop</title>
+    <title>@ViewData["Title"]</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -74,7 +74,7 @@
                 <!-- Brand / Logo -->
                 <a class="navbar-brand fw-bold text-white d-flex align-items-center me-3" asp-area="" asp-controller="Product" asp-action="Index">
                     <i class="bi bi-phone-fill text-warning me-1"></i>
-                    <span>Phone<span class="text-warning">Shop</span></span>
+                    <span>Cửa Hàng<span class="text-warning"> Điện Thoại</span></span>
                 </a>
 
                 <!-- Nút Danh mục -->
@@ -109,16 +109,16 @@
 
                 <!-- Các nút chức năng phải (Tài khoản, Giỏ hàng) -->
                 <div class="d-flex align-items-center gap-3 ms-auto">
-                    <!-- Dropdown Tài khoản -->
-                    <div class="dropdown">
-                        <a class="d-flex align-items-center justify-content-center text-white text-decoration-none dropdown-toggle no-caret" 
-                           id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false"
-                           style="width: 40px; height: 40px; border-radius: 50%; background-color: rgba(0,0,0,0.2); transition: background 0.2s; cursor: pointer;">
-                            <i class="bi bi-person-fill fs-5"></i>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3" aria-labelledby="userDropdown" style="font-size: 0.85rem; min-width: 180px;">
-                            @if (SignInManager.IsSignedIn(User))
-                            {
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <!-- Dropdown Tài khoản -->
+                        <div class="dropdown">
+                            <a class="d-flex align-items-center justify-content-center text-white text-decoration-none dropdown-toggle no-caret" 
+                               id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false"
+                               style="width: 40px; height: 40px; border-radius: 50%; background-color: rgba(0,0,0,0.2); transition: background 0.2s; cursor: pointer;">
+                                <i class="bi bi-person-fill fs-5"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3" aria-labelledby="userDropdown" style="font-size: 0.85rem; min-width: 180px;">
                                 <li>
                                     <div class="px-3 py-2 fw-semibold text-muted border-bottom text-truncate" style="font-size: 0.75rem; max-width: 200px;">
                                         Xin chào, @(User.Identity?.Name ?? "Thành viên")!
@@ -135,23 +135,29 @@
                                         <button type="submit" class="dropdown-item py-2 text-danger border-0 w-100 text-start bg-transparent" style="outline: none;"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
                                     </form>
                                 </li>
-                            }
-                            else
-                            {
-                                <li><a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right me-2 text-primary"></i>Đăng nhập</a></li>
-                                <li><a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Register"><i class="bi bi-person-plus me-2 text-success"></i>Đăng ký</a></li>
-                            }
-                        </ul>
-                    </div>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Hiển thị rõ chữ Đăng nhập / Đăng ký cho Guest -->
+                        <div class="d-flex align-items-center gap-2">
+                            <a class="nav-link text-white fw-bold px-2 py-1.5 rounded-pill transition-all" asp-area="Identity" asp-page="/Account/Login" style="font-size: 0.85rem; transition: all 0.2s;">Đăng nhập</a>
+                            <a class="btn btn-warning btn-sm text-dark fw-bold rounded-pill px-3 py-1.5 d-inline-flex align-items-center justify-content-center transition-all" asp-area="Identity" asp-page="/Account/Register" style="font-size: 0.85rem; height: 34px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">Đăng ký</a>
+                        </div>
+                    }
 
                     <!-- Nút Giỏ hàng -->
-                    <a class="btn d-flex align-items-center gap-2 px-3 py-2 text-white border-0" 
-                       asp-controller="Cart" asp-action="Index"
-                       style="background-color: #1a1a1a; border-radius: 50px; font-size: 0.85rem; height: 40px; transition: all 0.2s;">
-                        <i class="bi bi-cart-fill fs-5"></i>
-                        <span class="fw-semibold d-none d-sm-inline">Giỏ hàng</span>
-                        <span class="badge bg-success rounded-pill cart-count-badge" style="font-size: 0.7rem;">0</span>
-                    </a>
+                    @if (!(User.IsInRole("Admin") || User.IsInRole("admin")))
+                    {
+                        <a class="btn d-flex align-items-center gap-2 px-3 py-2 text-white border-0" 
+                           asp-area="" asp-controller="Cart" asp-action="Index"
+                           style="background-color: #1a1a1a; border-radius: 50px; font-size: 0.85rem; height: 40px; transition: all 0.2s;">
+                            <i class="bi bi-cart-fill fs-5"></i>
+                            <span class="fw-semibold d-none d-sm-inline">Giỏ hàng</span>
+                            <span class="badge bg-success rounded-pill cart-count-badge" style="font-size: 0.7rem;">0</span>
+                        </a>
+                    }
                 </div>
             </div>
         </nav>
@@ -274,7 +280,7 @@
 
     <footer class="border-top footer text-muted bg-light mt-5">
         <div class="container py-3">
-            &copy; 2026 - PhoneShop - 2380601889_HuynhMinhSang_TH5 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Quyền Riêng Tư (Privacy)</a>
+            &copy; 2026 - Cửa hàng điện thoại - Nhóm 3 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Quyền Riêng Tư (Privacy)</a>
         </div>
     </footer>
 
@@ -283,23 +289,19 @@
             if (query === undefined || query === null) return;
             const cleanQuery = query.trim();
             
-            // Kiểm tra xem có đang ở trang Product không
+            // Check if we are already on the Advanced Search page
             const path = window.location.pathname.toLowerCase();
-            if (path === '/product' || path === '/product/index' || path === '/') {
-                const searchInput = document.getElementById('search-input');
-                if (searchInput) {
-                    searchInput.value = cleanQuery;
-                    
-                    // Trigger tìm kiếm tức thời trên SPA của trang Index
-                    if (typeof handleSearchInput === 'function') {
-                        handleSearchInput(cleanQuery);
-                    } else if (typeof triggerSearch === 'function') {
-                        triggerSearch();
-                    }
+            if (path === '/product/search') {
+                if (typeof handleAdvancedSearchInput === 'function') {
+                    const advInput = document.getElementById('advanced-search-input');
+                    if (advInput) advInput.value = cleanQuery;
+                    handleAdvancedSearchInput(cleanQuery);
+                } else {
+                    window.location.href = '/Product/Search?search=' + encodeURIComponent(cleanQuery);
                 }
             } else {
-                // Redirect về trang Product
-                window.location.href = '/Product?search=' + encodeURIComponent(cleanQuery);
+                // Always redirect to Advanced Search page
+                window.location.href = '/Product/Search?search=' + encodeURIComponent(cleanQuery);
             }
         }
 
@@ -357,6 +359,19 @@
             });
         });
     </script>
+    <!-- Global Custom Toast Notification -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+        <div id="cart-toast" class="toast align-items-center text-white bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    <span id="toast-message">Đã thêm sản phẩm vào giỏ hàng.</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

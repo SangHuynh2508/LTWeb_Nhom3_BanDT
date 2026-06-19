@@ -24,3 +24,20 @@ async function updateCartCountHeader() {
         console.log('Fail to load header count', e);
     }
 }
+
+function showToast(message) {
+    const toastEl = document.getElementById('cart-toast');
+    const msgEl = document.getElementById('toast-message');
+    if (!toastEl || !msgEl) return;
+    msgEl.innerText = message;
+    
+    if (window.bootstrap && window.bootstrap.Toast) {
+        const toast = new window.bootstrap.Toast(toastEl);
+        toast.show();
+    } else {
+        toastEl.classList.add('show');
+        setTimeout(() => {
+            toastEl.classList.remove('show');
+        }, 3000);
+    }
+}

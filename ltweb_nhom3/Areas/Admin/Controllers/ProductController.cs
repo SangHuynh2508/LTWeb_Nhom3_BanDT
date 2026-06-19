@@ -44,7 +44,7 @@ namespace ltweb_nhom3.Areas.Admin.Controllers
         // POST: Admin/Product/Add
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(Product product, IFormFile? imageUrl)
+        public async Task<IActionResult> Add(Product product, IFormFile? imageUrl, List<IFormFile>? imageFiles)
         {
             if (ModelState.IsValid)
             {
@@ -52,6 +52,17 @@ namespace ltweb_nhom3.Areas.Admin.Controllers
                 {
                     product.ImageUrl = await SaveImage(imageUrl);
                 }
+
+                if (imageFiles != null && imageFiles.Count > 0)
+                {
+                    product.Images = new List<ProductImage>();
+                    foreach (var file in imageFiles)
+                    {
+                        var savedPath = await SaveImage(file);
+                        product.Images.Add(new ProductImage { Url = savedPath });
+                    }
+                }
+
                 await _productRepository.AddAsync(product);
                 return RedirectToAction(nameof(Index));
             }
@@ -74,17 +85,44 @@ namespace ltweb_nhom3.Areas.Admin.Controllers
         // POST: Admin/Product/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Product product, IFormFile? imageUrl)
+        public async Task<IActionResult> Edit(int id, Product product, IFormFile? imageUrl, List<IFormFile>? imageFiles)
         {
             if (id != product.Id) return NotFound();
 
             if (ModelState.IsValid)
             {
+                var existingProduct = await _productRepository.GetByIdAsync(id);
+                if (existingProduct == null) return NotFound();
+
+                // Cập nhật các trường dữ liệu
+                existingProduct.Name = product.Name;
+                existingProduct.Price = product.Price;
+                existingProduct.Description = product.Description;
+                existingProduct.CategoryId = product.CategoryId;
+                existingProduct.Brand = product.Brand;
+                existingProduct.OperatingSystem = product.OperatingSystem;
+                existingProduct.RAM = product.RAM;
+                existingProduct.Storage = product.Storage;
+
                 if (imageUrl != null)
                 {
-                    product.ImageUrl = await SaveImage(imageUrl);
+                    existingProduct.ImageUrl = await SaveImage(imageUrl);
                 }
-                await _productRepository.UpdateAsync(product);
+
+                if (imageFiles != null && imageFiles.Count > 0)
+                {
+                    if (existingProduct.Images == null)
+                    {
+                        existingProduct.Images = new List<ProductImage>();
+                    }
+                    foreach (var file in imageFiles)
+                    {
+                        var savedPath = await SaveImage(file);
+                        existingProduct.Images.Add(new ProductImage { Url = savedPath, ProductId = id });
+                    }
+                }
+
+                await _productRepository.UpdateAsync(existingProduct);
                 return RedirectToAction(nameof(Index));
             }
             var categories = await _categoryRepository.GetAllAsync();

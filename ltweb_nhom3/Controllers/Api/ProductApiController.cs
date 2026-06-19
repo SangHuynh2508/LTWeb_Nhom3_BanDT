@@ -14,14 +14,24 @@ namespace ltweb_nhom3.Controllers.Api
             _productRepository = productRepository;
         }
 
-        // GET /api/products?search=&categoryId=&page=1&pageSize=10
+        // GET /api/products?search=&categoryId=&page=1&pageSize=10&ram=&storage=&minPrice=&maxPrice=&sortBy=
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] string? search, [FromQuery] int? categoryId, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] string? search, 
+            [FromQuery] int? categoryId, 
+            [FromQuery] int page = 1, 
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? ram = null,
+            [FromQuery] string? storage = null,
+            [FromQuery] decimal? minPrice = null,
+            [FromQuery] decimal? maxPrice = null,
+            [FromQuery] string? sortBy = null)
         {
             if (page < 1) page = 1;
             if (pageSize < 1 || pageSize > 100) pageSize = 10;
 
-            var (items, total) = await _productRepository.GetPagedAsync(search, categoryId, page, pageSize);
+            var (items, total) = await _productRepository.GetPagedAsync(
+                search, categoryId, page, pageSize, ram, storage, minPrice, maxPrice, sortBy);
 
             return Ok(new
             {

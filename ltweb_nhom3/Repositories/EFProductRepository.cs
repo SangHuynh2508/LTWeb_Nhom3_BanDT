@@ -37,7 +37,16 @@ namespace ltweb_nhom3.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedAsync(string? search, int? categoryId, int page, int pageSize)
+        public async Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedAsync(
+            string? search, 
+            int? categoryId, 
+            int page, 
+            int pageSize,
+            string? ram = null,
+            string? storage = null,
+            decimal? minPrice = null,
+            decimal? maxPrice = null,
+            string? sortBy = null)
         {
             var query = _context.Products.Include(p => p.Category).AsQueryable();
             if (categoryId.HasValue)
@@ -51,9 +60,44 @@ namespace ltweb_nhom3.Repositories
                     || (p.Description != null && p.Description.ToLower().Contains(search))
                     || (p.Category != null && p.Category.Name.ToLower().Contains(search)));
             }
+
+            if (!string.IsNullOrWhiteSpace(ram))
+            {
+                var ramLower = ram.Trim().ToLower();
+                query = query.Where(p => p.RAM != null && p.RAM.ToLower().Contains(ramLower));
+            }
+
+            if (!string.IsNullOrWhiteSpace(storage))
+            {
+                var storageLower = storage.Trim().ToLower();
+                query = query.Where(p => p.Storage != null && p.Storage.ToLower().Contains(storageLower));
+            }
+
+            if (minPrice.HasValue)
+            {
+                query = query.Where(p => p.Price >= minPrice.Value);
+            }
+
+            if (maxPrice.HasValue)
+            {
+                query = query.Where(p => p.Price <= maxPrice.Value);
+            }
+
+            if (sortBy == "price_asc")
+            {
+                query = query.OrderBy(p => p.Price);
+            }
+            else if (sortBy == "price_desc")
+            {
+                query = query.OrderByDescending(p => p.Price);
+            }
+            else
+            {
+                query = query.OrderBy(p => p.Id);
+            }
+
             var total = await query.CountAsync();
             var items = await query
-                .OrderBy(p => p.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

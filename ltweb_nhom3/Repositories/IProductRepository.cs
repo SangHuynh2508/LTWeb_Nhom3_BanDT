@@ -9,6 +9,15 @@ namespace ltweb_nhom3.Repositories
         Task AddAsync(Product product);
         Task UpdateAsync(Product product);
         Task DeleteAsync(int id);
-        Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedAsync(string? search, int? categoryId, int page, int pageSize);
+        Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedAsync(
+            string? search, 
+            int? categoryId, 
+            int page, 
+            int pageSize,
+            string? ram = null,
+            string? storage = null,
+            decimal? minPrice = null,
+            decimal? maxPrice = null,
+            string? sortBy = null);
     }
 }

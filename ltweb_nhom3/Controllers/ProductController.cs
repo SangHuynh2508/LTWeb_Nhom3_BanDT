@@ -35,6 +35,13 @@ namespace ltweb_nhom3.Controllers
             return View();
         }
 
+        // Tìm kiếm nâng cao
+        public IActionResult Search(string? search)
+        {
+            ViewBag.InitialSearch = search ?? "";
+            return View();
+        }
+
         // Hiển thị form thêm sản phẩm mới
         [Authorize(Roles = "Admin,admin")]
         public async Task<IActionResult> Add()

@@ -48,7 +48,8 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(194, 65, 12, 0.25) !important;
+  border-color: var(--brand-primary) !important;
 }
 
 html {
@@ -67,4 +68,178 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* ==========================================
+   Modernized Identity / Account Settings
+   ========================================== */
+
+/* Modernized Account Dashboard Container */
+.row:has(> .col-md-3 > .nav-pills) {
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 2.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Header style within account settings */
+h2:has(+ h4), h2:has(+ hr) {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    color: #1f2937;
+}
+
+h4 {
+    font-weight: 700 !important;
+    color: #374151;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #f3f4f6;
+    padding-bottom: 0.75rem;
+}
+
+/* Sidebar navigation pills override */
+.nav-pills .nav-link {
+    color: #4b5563 !important;
+    font-weight: 600;
+    padding: 0.8rem 1.2rem;
+    border-radius: 10px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 0.5rem;
+    border: 1px solid transparent;
+}
+
+.nav-pills .nav-link:hover {
+    background-color: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(194, 65, 12, 0.25) !important;
+}
+
+/* Form floating controls customization */
+.form-floating > .form-control {
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background-color: #f9fafb;
+    padding: 1.25rem 1rem 0.75rem 1rem;
+    height: 58px;
+    transition: all 0.2s ease;
+}
+
+.form-floating > .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.15) !important;
+}
+
+.form-floating > label {
+    padding: 1rem;
+    color: #6b7280;
+}
+
+/* Override default bootstrap primary buttons to brand terracotta */
+.btn-primary {
+    background-color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    padding: 0.75rem 1.75rem;
+    font-weight: 700;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 10px rgba(194, 65, 12, 0.15);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--brand-primary-hover) !important;
+    border-color: var(--brand-primary-hover) !important;
+    box-shadow: 0 6px 16px rgba(194, 65, 12, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* Secondary outline buttons override */
+.btn-outline-primary {
+    color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    border-radius: 10px;
+    padding: 0.75rem 1.75rem;
+    font-weight: 700;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+    background-color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Global inputs focus */
+input:focus, select:focus, textarea:focus {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.15) !important;
+}
+
+/* Style default Identity validation alerts */
+.text-danger {
+    color: #dc2626 !important;
+    font-size: 0.825rem;
+    font-weight: 600;
+}
+.validation-summary-errors {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+    color: #991b1b;
+}
+
+/* ==========================================
+   Advanced Search Filter Chips
+   ========================================== */
+.filter-chip {
+    background-color: #f3f4f6 !important;
+    border: 1px solid #e5e7eb !important;
+    color: #4b5563 !important;
+    font-weight: 500 !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    border-radius: 8px !important;
+    padding: 0.35rem 0.75rem !important;
+}
+
+.filter-chip:hover {
+    background-color: var(--brand-primary-light) !important;
+    color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+}
+
+.filter-chip.active {
+    background-color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(194, 65, 12, 0.2) !important;
+}
+
+/* Card zoom and shadow hover effects for centered identity forms */
+.card.transition-all:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 12px 30px rgba(194, 65, 12, 0.15) !important;
 }

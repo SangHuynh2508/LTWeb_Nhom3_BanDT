@@ -2,16 +2,18 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using ltweb_nhom3.Repositories;
+using ltweb_nhom3.Models;
+using ltweb_nhom3.Extensions;
 
 namespace ltweb_nhom3.Controllers.Api
 {
     [ApiController]
     [Route("api/cart")]
-    [Authorize]
     public class CartApiController : ControllerBase
     {
         private readonly ICartRepository _cartRepository;
         private readonly IProductRepository _productRepository;
+        private const string SessionCartKey = "GuestCart";
 
         public CartApiController(ICartRepository cartRepository, IProductRepository productRepository)
         {
@@ -21,11 +23,47 @@ namespace ltweb_nhom3.Controllers.Api
 
         private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
+        private List<CartItem> GetSessionCart()
+        {
+            var sessionCart = HttpContext.Session.Get<List<CartSessionItem>>(SessionCartKey) ?? new List<CartSessionItem>();
+            var cartItems = new List<CartItem>();
+            foreach (var item in sessionCart)
+            {
+                var product = _productRepository.GetByIdAsync(item.ProductId).GetAwaiter().GetResult();
+                if (product != null)
+                {
+                    cartItems.Add(new CartItem
+                    {
+                        Id = item.ProductId, // For guests, use ProductId as cartItemId
+                        ProductId = item.ProductId,
+                        Product = product,
+                        Quantity = item.Quantity,
+                        UserId = "guest"
+                    });
+                }
+            }
+            return cartItems;
+        }
+
+        private void SaveSessionCart(List<CartSessionItem> cart)
+        {
+            HttpContext.Session.Set(SessionCartKey, cart);
+        }
+
         // GET /api/cart
         [HttpGet]
         public async Task<IActionResult> GetCart()
         {
-            var items = await _cartRepository.GetCartByUserIdAsync(GetUserId());
+            IEnumerable<CartItem> items;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                items = await _cartRepository.GetCartByUserIdAsync(GetUserId());
+            }
+            else
+            {
+                items = GetSessionCart();
+            }
+
             var result = items.Select(i => new
             {
                 i.Id,
@@ -54,7 +92,24 @@ namespace ltweb_nhom3.Controllers.Api
             var product = await _productRepository.GetByIdAsync(request.ProductId);
             if (product == null) return NotFound(new { message = "Không tìm thấy sản phẩm." });
 
-            await _cartRepository.AddOrUpdateItemAsync(GetUserId(), request.ProductId, request.Quantity);
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                await _cartRepository.AddOrUpdateItemAsync(GetUserId(), request.ProductId, request.Quantity);
+            }
+            else
+            {
+                var cart = HttpContext.Session.Get<List<CartSessionItem>>(SessionCartKey) ?? new List<CartSessionItem>();
+                var existing = cart.FirstOrDefault(c => c.ProductId == request.ProductId);
+                if (existing != null)
+                {
+                    existing.Quantity += request.Quantity;
+                }
+                else
+                {
+                    cart.Add(new CartSessionItem { ProductId = request.ProductId, Quantity = request.Quantity });
+                }
+                SaveSessionCart(cart);
+            }
             return Ok(new { message = $"Đã thêm \"{product.Name}\" vào giỏ hàng." });
         }
 
@@ -62,12 +117,31 @@ namespace ltweb_nhom3.Controllers.Api
         [HttpPut("{cartItemId}")]
         public async Task<IActionResult> UpdateQuantity(int cartItemId, [FromBody] UpdateQuantityRequest request)
         {
-            if (request.Quantity < 1)
+            if (User.Identity?.IsAuthenticated == true)
             {
-                await _cartRepository.RemoveItemAsync(cartItemId, GetUserId());
-                return Ok(new { message = "Đã xóa sản phẩm khỏi giỏ hàng." });
+                if (request.Quantity < 1)
+                {
+                    await _cartRepository.RemoveItemAsync(cartItemId, GetUserId());
+                    return Ok(new { message = "Đã xóa sản phẩm khỏi giỏ hàng." });
+                }
+                await _cartRepository.UpdateQuantityAsync(cartItemId, request.Quantity);
             }
-            await _cartRepository.UpdateQuantityAsync(cartItemId, request.Quantity);
+            else
+            {
+                var cart = HttpContext.Session.Get<List<CartSessionItem>>(SessionCartKey) ?? new List<CartSessionItem>();
+                var item = cart.FirstOrDefault(c => c.ProductId == cartItemId);
+                if (item != null)
+                {
+                    if (request.Quantity < 1)
+                    {
+                        cart.Remove(item);
+                        SaveSessionCart(cart);
+                        return Ok(new { message = "Đã xóa sản phẩm khỏi giỏ hàng." });
+                    }
+                    item.Quantity = request.Quantity;
+                    SaveSessionCart(cart);
+                }
+            }
             return Ok(new { message = "Đã cập nhật số lượng." });
         }
 
@@ -75,7 +149,20 @@ namespace ltweb_nhom3.Controllers.Api
         [HttpDelete("{cartItemId}")]
         public async Task<IActionResult> RemoveItem(int cartItemId)
         {
-            await _cartRepository.RemoveItemAsync(cartItemId, GetUserId());
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                await _cartRepository.RemoveItemAsync(cartItemId, GetUserId());
+            }
+            else
+            {
+                var cart = HttpContext.Session.Get<List<CartSessionItem>>(SessionCartKey) ?? new List<CartSessionItem>();
+                var item = cart.FirstOrDefault(c => c.ProductId == cartItemId);
+                if (item != null)
+                {
+                    cart.Remove(item);
+                    SaveSessionCart(cart);
+                }
+            }
             return Ok(new { message = "Đã xóa sản phẩm khỏi giỏ hàng." });
         }
 
@@ -83,7 +170,14 @@ namespace ltweb_nhom3.Controllers.Api
         [HttpDelete]
         public async Task<IActionResult> ClearCart()
         {
-            await _cartRepository.ClearCartAsync(GetUserId());
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                await _cartRepository.ClearCartAsync(GetUserId());
+            }
+            else
+            {
+                HttpContext.Session.Remove(SessionCartKey);
+            }
             return Ok(new { message = "Đã xóa toàn bộ giỏ hàng." });
         }
     }

@@ -39,6 +39,26 @@ namespace ltweb_nhom3.Data
                 }
             }
 
+            // Seed Guest User
+            string guestEmail = "guest@phoneshop.com";
+            var guestUser = await userManager.FindByEmailAsync(guestEmail);
+            if (guestUser == null)
+            {
+                guestUser = new ApplicationUser
+                {
+                    Id = "guest-user-id",
+                    UserName = guestEmail,
+                    Email = guestEmail,
+                    EmailConfirmed = true,
+                    PhoneNumber = "0000000000"
+                };
+                var result = await userManager.CreateAsync(guestUser, "Guest@123");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(guestUser, "User");
+                }
+            }
+
             // 3. Seed Categories (iPhone, Android, Điện thoại phổ thông, Phụ kiện)
             if (!await context.Categories.AnyAsync())
             {

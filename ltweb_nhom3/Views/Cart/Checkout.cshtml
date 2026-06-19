@@ -17,9 +17,23 @@
                         @Html.AntiForgeryToken()
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-                        <!-- Hidden fields to preserve other required order attributes -->
-                        <input type="hidden" asp-for="CustomerName" />
-                        <input type="hidden" asp-for="PhoneNumber" />
+                        <div class="mb-4">
+                            <label asp-for="CustomerName" class="form-label fw-semibold">Tên người nhận (Full Name)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                <input asp-for="CustomerName" class="form-control py-2" placeholder="Nhập họ và tên người nhận..." required />
+                            </div>
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold">Số điện thoại (Phone Number)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+                                <input asp-for="PhoneNumber" class="form-control py-2" placeholder="Nhập số điện thoại giao hàng..." required />
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
 
                         <div class="mb-4">
                             <label asp-for="ShippingAddress" class="form-label fw-semibold">Địa chỉ giao hàng (Shipping Address)</label>

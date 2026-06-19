@@ -76,7 +76,7 @@
                     </td>
                     <td class="text-danger fw-semibold">@product.Price.ToString("N0") đ</td>
                     <td>
-                        <span class="badge bg-info text-dark">@product.Category?.Name</span>
+                        <span class="badge text-white" style="background-color: var(--brand-teal);">@product.Category?.Name</span>
                     </td>
                     <td class="text-center">
                         <a asp-area="Admin" asp-controller="Product" asp-action="Edit" asp-route-id="@product.Id"

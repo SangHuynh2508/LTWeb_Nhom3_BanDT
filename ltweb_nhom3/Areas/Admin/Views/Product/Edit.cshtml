@@ -86,14 +86,36 @@
         <hr />
 
         <div class="mb-3">
-            <label class="form-label">Hình Ảnh Hiện Tại</label><br />
+            <label class="form-label">Hình Ảnh Chính Hiện Tại</label><br />
             @if (!string.IsNullOrEmpty(Model.ImageUrl))
             {
                 <img src="@Model.ImageUrl" alt="Current Image" style="width:100px;height:100px;object-fit:cover;" class="mb-2" />
                 <input asp-for="ImageUrl" type="hidden" />
             }
             <input type="file" name="imageUrl" class="form-control" accept="image/*" />
-            <small class="text-muted">Chỉ chọn ảnh mới nếu muốn thay đổi</small>
+            <small class="text-muted">Chỉ chọn ảnh mới nếu muốn thay đổi ảnh chính</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Hình Ảnh Phụ Hiện Tại</label>
+            <div class="d-flex gap-2 mb-2 overflow-auto py-1 border rounded p-2 bg-light">
+                @if (Model.Images != null && Model.Images.Any())
+                {
+                    foreach (var img in Model.Images)
+                    {
+                        <div class="border rounded p-1 bg-white" style="width: 80px; height: 80px; flex-shrink: 0;">
+                            <img src="@img.Url" alt="Secondary Image" class="w-100 h-100" style="object-fit: cover; border-radius: 4px;" />
+                        </div>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted small p-2">Không có hình ảnh phụ</span>
+                }
+            </div>
+            <label class="form-label">Thêm Hình Ảnh Phụ Mới</label>
+            <input type="file" name="imageFiles" class="form-control" accept="image/*" multiple />
+            <small class="text-muted">Chọn thêm các ảnh phụ mới cùng lúc để bổ sung vào slide ảnh</small>
         </div>
 
         <div>

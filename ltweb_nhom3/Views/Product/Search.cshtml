@@ -1,0 +1,479 @@
+@{
+    ViewData["Title"] = "Tìm Kiếm Nâng Cao";
+    Layout = "_LayoutEcommerce";
+}
+
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Tìm kiếm nâng cao</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Sidebar Bộ lọc bên hông -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                <h5 class="fw-bold mb-3 pb-2 border-bottom text-dark">
+                    <i class="bi bi-funnel-fill text-primary me-2"></i>Bộ lọc tìm kiếm
+                </h5>
+
+                <!-- Lọc cấu hình RAM -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-muted small mb-2 d-block">CẤU HÌNH RAM</label>
+                    <div class="d-flex flex-wrap gap-2" id="filter-ram">
+                        <button class="btn btn-sm filter-chip active" onclick="setRam('')">Tất cả</button>
+                        <button class="btn btn-sm filter-chip" onclick="setRam('4GB')">4 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setRam('6GB')">6 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setRam('8GB')">8 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setRam('12GB')">12 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setRam('16GB')">16 GB</button>
+                    </div>
+                </div>
+
+                <!-- Lọc dung lượng BỘ NHỚ -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-muted small mb-2 d-block">BỘ NHỚ TRONG</label>
+                    <div class="d-flex flex-wrap gap-2" id="filter-storage">
+                        <button class="btn btn-sm filter-chip active" onclick="setStorage('')">Tất cả</button>
+                        <button class="btn btn-sm filter-chip" onclick="setStorage('64GB')">64 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setStorage('128GB')">128 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setStorage('256GB')">256 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setStorage('512GB')">512 GB</button>
+                        <button class="btn btn-sm filter-chip" onclick="setStorage('1TB')">1 TB</button>
+                    </div>
+                </div>
+
+                <!-- Khoảng giá -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-muted small mb-2 d-block">KHOẢNG GIÁ (VNĐ)</label>
+                    <div class="d-flex flex-column gap-2">
+                        <select class="form-select form-select-sm rounded-3 py-1.5" id="filter-price-range" onchange="setPriceRange(this.value)">
+                            <option value="">Tất cả mức giá</option>
+                            <option value="0-5000000">Dưới 5 triệu</option>
+                            <option value="5000000-10000000">Từ 5 - 10 triệu</option>
+                            <option value="10000000-20000000">Từ 10 - 20 triệu</option>
+                            <option value="20000000-30000000">Từ 20 - 30 triệu</option>
+                            <option value="30000000-999999999">Trên 30 triệu</option>
+                        </select>
+                        <div class="d-flex gap-2 align-items-center mt-1">
+                            <input type="number" id="price-min" class="form-control form-control-sm text-center py-1.5" placeholder="Tối thiểu" oninput="applyCustomPrice()" />
+                            <span class="text-muted small">-</span>
+                            <input type="number" id="price-max" class="form-control form-control-sm text-center py-1.5" placeholder="Tối đa" oninput="applyCustomPrice()" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sắp xếp giá -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-muted small mb-2 d-block">SẮP XẾP THEO</label>
+                    <select class="form-select form-select-sm rounded-3 py-1.5" id="filter-sort" onchange="setSort(this.value)">
+                        <option value="">Mặc định</option>
+                        <option value="price_asc">Giá tăng dần ↑</option>
+                        <option value="price_desc">Giá giảm dần ↓</option>
+                    </select>
+                </div>
+
+                <div class="d-grid mt-2">
+                    <button class="btn btn-outline-secondary btn-sm rounded-3 py-2 fw-bold" onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Xóa bộ lọc
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kết quả tìm kiếm -->
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3 border-bottom">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1">Tìm Kiếm Nâng Cao</h4>
+                        <p class="text-muted small mb-0" id="search-summary">Đang tìm kiếm...</p>
+                    </div>
+                    <div style="width: 280px;">
+                        <div class="input-group input-group-sm rounded-pill overflow-hidden border">
+                            <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" id="advanced-search-input" class="form-control border-0 ps-0" 
+                                   placeholder="Tìm kiếm sản phẩm nâng cao..." oninput="handleAdvancedSearchInput(this.value)" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="advanced-loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-2 small">Đang tìm kiếm sản phẩm...</p>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="advanced-product-grid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4 d-none">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Empty state -->
+                <div id="advanced-empty-state" class="d-none text-center text-muted py-5">
+                    <i class="bi bi-search fs-1 d-block mb-3 text-muted"></i>
+                    <p class="fs-5 mb-0 fw-semibold">Không tìm thấy sản phẩm nào phù hợp.</p>
+                    <p class="text-muted small mt-1">Vui lòng thử thay đổi từ khóa hoặc các bộ lọc để tìm sản phẩm mong muốn.</p>
+                </div>
+
+                <!-- Pagination -->
+                <div id="advanced-pagination-container" class="d-flex flex-column align-items-center gap-2 mt-5">
+                    <nav aria-label="Điều hướng sản phẩm">
+                        <ul id="advanced-pagination-list" class="pagination justify-content-center mb-0 gap-1 flex-wrap">
+                            <!-- JS generated -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <script>
+        const isAdmin = @(User.IsInRole("Admin") || User.IsInRole("admin") ? "true" : "false");
+        const loginUrl = '@Url.Content("~/Identity/Account/Login?ReturnUrl=" + Context.Request.Path)';
+
+        let searchState = {
+            search: '@Html.Raw(ViewBag.InitialSearch)',
+            categoryId: null,
+            ram: '',
+            storage: '',
+            minPrice: null,
+            maxPrice: null,
+            sortBy: '',
+            page: 1,
+            pageSize: 9
+        };
+
+        let advancedSearchTimeout;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('advanced-search-input').value = searchState.search;
+            
+            // Sync form URL query strings if present
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('search')) searchState.search = params.get('search');
+            if (params.get('ram')) {
+                searchState.ram = params.get('ram');
+                updateChipActive('filter-ram', searchState.ram);
+            }
+            if (params.get('storage')) {
+                searchState.storage = params.get('storage');
+                updateChipActive('filter-storage', searchState.storage);
+            }
+            if (params.get('minPrice')) {
+                searchState.minPrice = parseFloat(params.get('minPrice'));
+                document.getElementById('price-min').value = searchState.minPrice;
+            }
+            if (params.get('maxPrice')) {
+                searchState.maxPrice = parseFloat(params.get('maxPrice'));
+                document.getElementById('price-max').value = searchState.maxPrice;
+            }
+            if (params.get('sortBy')) {
+                searchState.sortBy = params.get('sortBy');
+                document.getElementById('filter-sort').value = searchState.sortBy;
+            }
+
+            fetchAdvancedProducts();
+        });
+
+        function updateChipActive(containerId, value) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const buttons = container.querySelectorAll('.filter-chip');
+            buttons.forEach(btn => {
+                const onclickText = btn.getAttribute('onclick') || '';
+                const match = onclickText.match(/'([^']+)'/);
+                const btnVal = match ? match[1] : '';
+                if (btnVal === value) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function setRam(ramValue) {
+            searchState.ram = ramValue;
+            searchState.page = 1;
+            updateChipActive('filter-ram', ramValue);
+            syncSearchUrl();
+            fetchAdvancedProducts();
+        }
+
+        function setStorage(storageValue) {
+            searchState.storage = storageValue;
+            searchState.page = 1;
+            updateChipActive('filter-storage', storageValue);
+            syncSearchUrl();
+            fetchAdvancedProducts();
+        }
+
+        function setPriceRange(range) {
+            if (range) {
+                const parts = range.split('-');
+                searchState.minPrice = parseFloat(parts[0]);
+                searchState.maxPrice = parseFloat(parts[1]);
+                document.getElementById('price-min').value = searchState.minPrice;
+                document.getElementById('price-max').value = searchState.maxPrice;
+            } else {
+                searchState.minPrice = null;
+                searchState.maxPrice = null;
+                document.getElementById('price-min').value = '';
+                document.getElementById('price-max').value = '';
+            }
+            searchState.page = 1;
+            syncSearchUrl();
+            fetchAdvancedProducts();
+        }
+
+        function applyCustomPrice() {
+            clearTimeout(advancedSearchTimeout);
+            advancedSearchTimeout = setTimeout(() => {
+                const minVal = document.getElementById('price-min').value;
+                const maxVal = document.getElementById('price-max').value;
+                
+                searchState.minPrice = minVal ? parseFloat(minVal) : null;
+                searchState.maxPrice = maxVal ? parseFloat(maxVal) : null;
+                
+                // Clear select option selection if manual is used
+                document.getElementById('filter-price-range').value = '';
+                
+                searchState.page = 1;
+                syncSearchUrl();
+                fetchAdvancedProducts();
+            }, 600);
+        }
+
+        function setSort(sortValue) {
+            searchState.sortBy = sortValue;
+            searchState.page = 1;
+            syncSearchUrl();
+            fetchAdvancedProducts();
+        }
+
+        function handleAdvancedSearchInput(val) {
+            searchState.search = val;
+            
+            // Sync with navbar search input text too
+            const navInput = document.getElementById('navbar-search-input');
+            if (navInput) {
+                navInput.value = val;
+            }
+
+            clearTimeout(advancedSearchTimeout);
+            advancedSearchTimeout = setTimeout(() => {
+                searchState.page = 1;
+                syncSearchUrl();
+                fetchAdvancedProducts();
+            }, 400);
+        }
+
+        function resetFilters() {
+            searchState.ram = '';
+            searchState.storage = '';
+            searchState.minPrice = null;
+            searchState.maxPrice = null;
+            searchState.sortBy = '';
+            searchState.page = 1;
+
+            updateChipActive('filter-ram', '');
+            updateChipActive('filter-storage', '');
+            document.getElementById('filter-price-range').value = '';
+            document.getElementById('price-min').value = '';
+            document.getElementById('price-max').value = '';
+            document.getElementById('filter-sort').value = '';
+
+            syncSearchUrl();
+            fetchAdvancedProducts();
+        }
+
+        function syncSearchUrl() {
+            const url = new URL(window.location.href);
+            if (searchState.search) url.searchParams.set('search', searchState.search);
+            else url.searchParams.delete('search');
+
+            if (searchState.ram) url.searchParams.set('ram', searchState.ram);
+            else url.searchParams.delete('ram');
+
+            if (searchState.storage) url.searchParams.set('storage', searchState.storage);
+            else url.searchParams.delete('storage');
+
+            if (searchState.minPrice !== null) url.searchParams.set('minPrice', searchState.minPrice);
+            else url.searchParams.delete('minPrice');
+
+            if (searchState.maxPrice !== null) url.searchParams.set('maxPrice', searchState.maxPrice);
+            else url.searchParams.delete('maxPrice');
+
+            if (searchState.sortBy) url.searchParams.set('sortBy', searchState.sortBy);
+            else url.searchParams.delete('sortBy');
+
+            if (searchState.page > 1) url.searchParams.set('page', searchState.page);
+            else url.searchParams.delete('page');
+
+            window.history.pushState(searchState, '', url.toString());
+        }
+
+        async function fetchAdvancedProducts() {
+            document.getElementById('advanced-loading').classList.remove('d-none');
+            document.getElementById('advanced-product-grid').classList.add('d-none');
+            document.getElementById('advanced-empty-state').classList.add('d-none');
+
+            let url = `/api/products?page=${searchState.page}&pageSize=${searchState.pageSize}`;
+            if (searchState.search) url += `&search=${encodeURIComponent(searchState.search)}`;
+            if (searchState.ram) url += `&ram=${encodeURIComponent(searchState.ram)}`;
+            if (searchState.storage) url += `&storage=${encodeURIComponent(searchState.storage)}`;
+            if (searchState.minPrice !== null) url += `&minPrice=${searchState.minPrice}`;
+            if (searchState.maxPrice !== null) url += `&maxPrice=${searchState.maxPrice}`;
+            if (searchState.sortBy) url += `&sortBy=${searchState.sortBy}`;
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("Search failed");
+                const result = await res.json();
+
+                document.getElementById('advanced-loading').classList.add('d-none');
+
+                if (result.data && result.data.length > 0) {
+                    renderAdvancedProducts(result.data);
+                    renderAdvancedPagination(result.pagination);
+                    document.getElementById('advanced-product-grid').classList.remove('d-none');
+                    document.getElementById('search-summary').innerText = `Tìm thấy ${result.pagination.totalCount} sản phẩm phù hợp.`;
+                } else {
+                    document.getElementById('advanced-product-grid').innerHTML = '';
+                    document.getElementById('advanced-pagination-list').innerHTML = '';
+                    document.getElementById('search-summary').innerText = 'Không tìm thấy sản phẩm nào.';
+                    document.getElementById('advanced-empty-state').classList.remove('d-none');
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('advanced-loading').classList.add('d-none');
+                document.getElementById('search-summary').innerText = 'Lỗi tải dữ liệu.';
+            }
+        }
+
+        function renderAdvancedProducts(products) {
+            const grid = document.getElementById('advanced-product-grid');
+            let html = '';
+
+            products.forEach(p => {
+                const imgTag = p.imageUrl 
+                    ? `<img src="${p.imageUrl}" alt="${p.name}" class="product-img img-fluid" />`
+                    : `<div class="bg-light d-flex align-items-center justify-content-center w-100 h-100"><i class="bi bi-image text-muted" style="font-size:3rem;"></i></div>`;
+
+                const adminBtn = isAdmin 
+                    ? `<a href="/Product/Update/${p.id}" class="btn btn-outline-primary btn-sm" title="Sửa"><i class="bi bi-pencil"></i></a>`
+                    : '';
+
+                const buyButton = isAdmin
+                    ? ''
+                    : `<button class="btn btn-outline-secondary btn-sm btn-buy w-100 rounded-3 fw-semibold transition-all" style="border-color: #ccc; color: #333;" onclick="handleAddToCart(${p.id}, '${p.name}')">
+                           <i class="bi bi-cart me-1"></i>Thêm vào giỏ hàng
+                       </button>`;
+
+                html += `
+                    <div class="col">
+                        <div class="card h-100 product-card shadow-sm border-0 transition-all bg-white">
+                            <a href="/Product/Display/${p.id}">
+                                <div class="product-image-container text-center">
+                                    ${imgTag}
+                                </div>
+                            </a>
+                            <div class="card-body d-flex flex-column p-3">
+                                <h6 class="card-title fw-bold text-dark mb-1 text-truncate">
+                                    <a href="/Product/Display/${p.id}" class="text-dark text-decoration-none" title="${p.name}">${p.name}</a>
+                                </h6>
+                                <div class="text-muted small mt-1">Giá: ${p.price.toLocaleString('vi-VN')} đ</div>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3">
+                                <div class="d-flex flex-column gap-2">
+                                    ${buyButton}
+                                    ${adminBtn}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function renderAdvancedPagination(paging) {
+            const list = document.getElementById('advanced-pagination-list');
+            let html = '';
+            
+            html += `
+                <li class="page-item ${paging.currentPage <= 1 ? 'disabled' : ''}">
+                    <button class="page-link" onclick="setAdvancedPage(${paging.currentPage - 1})">
+                        &laquo; Trước
+                    </button>
+                </li>
+            `;
+
+            for (let i = 1; i <= paging.totalPages; i++) {
+                html += `
+                    <li class="page-item ${i === paging.currentPage ? 'active' : ''}">
+                        <button class="page-link" onclick="setAdvancedPage(${i})">${i}</button>
+                    </li>
+                `;
+            }
+
+            html += `
+                <li class="page-item ${paging.currentPage >= paging.totalPages ? 'disabled' : ''}">
+                    <button class="page-link" onclick="setAdvancedPage(${paging.currentPage + 1})">
+                        Sau &raquo;
+                    </button>
+                </li>
+            `;
+
+            list.innerHTML = html;
+        }
+
+        function setAdvancedPage(pageNum) {
+            searchState.page = pageNum;
+            syncSearchUrl();
+            fetchAdvancedProducts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function handleAddToCart(productId, productName) {
+            try {
+                const response = await fetch('/api/cart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ productId: productId, quantity: 1 })
+                });
+
+                if (!response.ok) {
+                    const errRes = await response.json();
+                    throw new Error(errRes.message || 'Lỗi thêm vào giỏ hàng');
+                }
+
+                const data = await response.json();
+                
+                if (typeof showToast === 'function') {
+                    showToast(`Đã thêm "${productName}" vào giỏ hàng thành công!`);
+                } else {
+                    alert(`Đã thêm "${productName}" vào giỏ hàng.`);
+                }
+
+                if (typeof updateCartCountHeader === 'function') {
+                    updateCartCountHeader();
+                }
+            } catch (err) {
+                console.error(err);
+                alert(err.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng.');
+            }
+        }
+    </script>
+}

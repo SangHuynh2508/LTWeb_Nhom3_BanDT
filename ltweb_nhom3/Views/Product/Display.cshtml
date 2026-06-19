@@ -97,14 +97,14 @@
             }
 
             @* Nút Thêm vào Giỏ Hàng *@
-            @if (User.Identity?.IsAuthenticated == true)
+            @if (!(User.IsInRole("Admin") || User.IsInRole("admin")))
             {
-                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mb-3">
+                <form id="add-to-cart-form" class="mb-3">
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" id="detail-product-id" name="productId" value="@Model.Id" />
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <label class="fw-semibold mb-0">Số lượng:</label>
-                        <input type="number" name="quantity" value="1" min="1" max="999"
+                        <input type="number" id="detail-quantity" name="quantity" value="1" min="1" max="999"
                                class="form-control text-center"
                                style="width: 90px;" />
                     </div>
@@ -112,21 +112,11 @@
                         <button type="submit" class="btn btn-primary btn-lg px-4 fw-bold">
                             <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ hàng
                         </button>
-                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">
+                        <a asp-area="" asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">
                             <i class="bi bi-cart3 me-1"></i>Xem giỏ hàng
                         </a>
                     </div>
                 </form>
-            }
-            else
-            {
-                <div class="alert alert-light border d-flex align-items-center gap-3 mb-3">
-                    <i class="bi bi-cart-x fs-4 text-muted"></i>
-                    <div>
-                        <a asp-area="Identity" asp-page="/Account/Login" class="fw-bold">Đăng nhập</a>
-                        để thêm sản phẩm vào giỏ hàng.
-                    </div>
-                </div>
             }
 
             <div class="d-flex gap-2 mt-2">
@@ -188,4 +178,47 @@
 
 @section Scripts {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('add-to-cart-form');
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const productId = parseInt(document.getElementById('detail-product-id').value);
+                    const quantity = parseInt(document.getElementById('detail-quantity').value);
+                    
+                    try {
+                        const response = await fetch('/api/cart', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ productId: productId, quantity: quantity })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            // Trigger global toast
+                            if (typeof showToast === 'function') {
+                                showToast(data.message || 'Đã thêm sản phẩm vào giỏ hàng thành công.');
+                            } else {
+                                alert(data.message || 'Đã thêm vào giỏ hàng.');
+                            }
+                            // Update cart count badge
+                            if (typeof updateCartCountHeader === 'function') {
+                                updateCartCountHeader();
+                            }
+                        } else {
+                            const errData = await response.json();
+                            alert(errData.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng.');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        alert('Có lỗi xảy ra khi thêm vào giỏ hàng.');
+                    }
+                });
+            }
+        });
+    </script>
 }
