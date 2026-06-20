@@ -65,6 +65,33 @@
         .cursor-pointer {
             cursor: pointer;
         }
+        /* Dynamic Compare Bar & Modal styling */
+        .compare-thumb-img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+        .compare-img-lg {
+            max-width: 120px;
+            max-height: 120px;
+            object-fit: contain;
+        }
+        .compare-modal-table th, .compare-modal-table td {
+            vertical-align: middle !important;
+        }
+        #compare-bar {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+            border: 1px solid rgba(0, 102, 204, 0.15) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-compare {
+            transition: all 0.2s ease;
+        }
+        .btn-compare:active {
+            transform: scale(0.95);
+        }
     </style>
 </head>
 <body>
@@ -428,6 +455,15 @@
                         </div>
                     </div>
 
+                    <!-- Banner ngữ cảnh sản phẩm đang xem -->
+                    <div id="chat-product-context-banner" class="d-none px-3 py-2 border-top border-bottom align-items-center justify-content-between gap-2" style="font-size: 0.8rem; background-color: #fef08a !important; border-color: #fde047 !important;">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden" style="max-width: 65%;">
+                            <img id="chat-product-banner-img" src="" class="rounded border bg-white" style="width: 32px; height: 32px; object-fit: cover; flex-shrink: 0;" />
+                            <span class="text-truncate fw-semibold text-dark" id="chat-product-banner-name" style="font-size: 0.75rem;">Tên sản phẩm</span>
+                        </div>
+                        <button id="chat-product-banner-btn" class="btn btn-warning btn-sm rounded-pill py-1 px-2.5 fw-bold text-dark border-0" style="font-size: 0.7rem; background-color: #eab308; flex-shrink: 0;">Còn hàng không?</button>
+                    </div>
+
                     <!-- Message input area -->
                     <div class="p-2 border-top bg-white">
                         <!-- Tin nhắn nhanh phía Khách hàng -->
@@ -467,16 +503,56 @@
                 chatBox.classList.remove('d-none');
                 chatBubble.style.transform = "scale(0.8) rotate(90deg)";
                 
+                // Show product context banner if viewing a product
+                showProductContextBanner();
+                
                 // Connect SignalR & Load history if logged in
                 const isLoggedIn = @(SignInManager.IsSignedIn(User).ToString().ToLower());
                 if (isLoggedIn) {
                     loadChatHistory().then(() => {
                         initChatSignalR();
+                        // If already connected, sync product context
+                        if (chatConnection && chatConnection.state === signalR.HubConnectionState.Connected) {
+                            syncCurrentlyViewedProduct();
+                        }
                     });
                 }
             } else {
                 chatBox.classList.add('d-none');
                 chatBubble.style.transform = "scale(1) rotate(0deg)";
+            }
+        }
+
+        function showProductContextBanner() {
+            const banner = document.getElementById('chat-product-context-banner');
+            if (!banner) return;
+            
+            if (window.currentlyViewedProduct) {
+                banner.classList.remove('d-none');
+                banner.classList.add('d-flex');
+                
+                const img = document.getElementById('chat-product-banner-img');
+                const name = document.getElementById('chat-product-banner-name');
+                const askBtn = document.getElementById('chat-product-banner-btn');
+                
+                if (img) img.src = window.currentlyViewedProduct.imageUrl || '/images/no-image.png';
+                if (name) name.textContent = window.currentlyViewedProduct.name;
+                if (askBtn) {
+                    askBtn.onclick = () => {
+                        sendQuickQuestion(`Sản phẩm "${window.currentlyViewedProduct.name}" này hiện còn hàng không?`);
+                    };
+                }
+            } else {
+                banner.classList.add('d-none');
+                banner.classList.remove('d-flex');
+            }
+        }
+
+        function syncCurrentlyViewedProduct() {
+            if (window.currentlyViewedProduct && chatConnection && chatConnection.state === signalR.HubConnectionState.Connected) {
+                chatConnection.invoke("SendCurrentlyViewedProduct", window.currentlyViewedProduct.id, window.currentlyViewedProduct.name)
+                    .then(() => console.log("Sent product context to CSKH:", window.currentlyViewedProduct.name))
+                    .catch(err => console.error("Error sending product context:", err));
             }
         }
 
@@ -530,7 +606,10 @@
             });
 
             chatConnection.start()
-                .then(() => console.log("SignalR connected for customer chat"))
+                .then(() => {
+                    console.log("SignalR connected for customer chat");
+                    syncCurrentlyViewedProduct();
+                })
                 .catch(err => console.error("SignalR connection error:", err));
         }
 
@@ -590,7 +669,314 @@
             const date = new Date(timestampStr);
             return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
         }
+
+        // JS Compare logic
+        const MAX_COMPARE_LIMIT = 3; // Cấu hình số lượng sản phẩm so sánh tối đa tại đây
+
+        function removeProductFromCompareList(id) {
+            let list = JSON.parse(localStorage.getItem('compareList') || '[]');
+            const index = list.findIndex(item => item.id == id);
+            if (index > -1) {
+                list.splice(index, 1);
+                localStorage.setItem('compareList', JSON.stringify(list));
+            }
+        }
+
+        function toggleCompare(id, name, img) {
+            let list = JSON.parse(localStorage.getItem('compareList') || '[]');
+            const index = list.findIndex(item => item.id == id);
+            
+            if (index > -1) {
+                list.splice(index, 1);
+            } else {
+                if (list.length >= MAX_COMPARE_LIMIT) {
+                    alert(`Bạn chỉ có thể chọn tối đa ${MAX_COMPARE_LIMIT} sản phẩm để so sánh!`);
+                    return;
+                }
+                list.push({ id, name, img });
+            }
+            
+            localStorage.setItem('compareList', JSON.stringify(list));
+            updateCompareButtons();
+            updateCompareBar();
+        }
+
+        function updateCompareButtons() {
+            const list = JSON.parse(localStorage.getItem('compareList') || '[]');
+            const buttons = document.querySelectorAll('.btn-compare');
+            buttons.forEach(btn => {
+                const onclickText = btn.getAttribute('onclick') || '';
+                const match = onclickText.match(/toggleCompare\((\d+)/);
+                if (match) {
+                    const btnId = parseInt(match[1]);
+                    const isComparing = list.some(item => item.id == btnId);
+                    if (isComparing) {
+                        btn.classList.remove('btn-outline-info');
+                        btn.classList.add('btn-info', 'text-white');
+                        btn.innerHTML = `<i class="bi bi-check-lg me-1"></i>Đang so sánh`;
+                    } else {
+                        btn.classList.remove('btn-info', 'text-white');
+                        btn.classList.add('btn-outline-info');
+                        btn.innerHTML = `<i class="bi bi-arrow-left-right me-1"></i>So sánh`;
+                    }
+                }
+            });
+        }
+
+        function updateCompareBar() {
+            const list = JSON.parse(localStorage.getItem('compareList') || '[]');
+            const bar = document.getElementById('compare-bar');
+            const thumbsContainer = document.getElementById('compare-items-thumbs');
+            const btnCompareNow = document.getElementById('btn-compare-now');
+            const barText = document.getElementById('compare-bar-text');
+
+            if (!bar) return;
+
+            if (list.length === 0) {
+                bar.classList.add('d-none');
+                bar.classList.remove('d-flex');
+                return;
+            }
+
+            bar.classList.remove('d-none');
+            bar.classList.add('d-flex');
+
+            let thumbsHtml = '';
+            list.forEach(item => {
+                const imgUrl = item.img && item.img !== 'null' ? item.img : 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=120';
+                thumbsHtml += `
+                    <div class="position-relative" style="width:40px; height:40px;">
+                        <img src="${imgUrl}" class="compare-thumb-img" title="${item.name}" />
+                        <button class="position-absolute top-0 end-0 bg-danger text-white rounded-circle p-0 d-flex align-items-center justify-content-center border-0" 
+                                style="width: 14px; height: 14px; margin-top:-5px; margin-right:-5px; font-size: 8px;"
+                                onclick="toggleCompare(${item.id})">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            thumbsContainer.innerHTML = thumbsHtml;
+
+            if (list.length < 2) {
+                barText.textContent = `Đã chọn ${list.length} sản phẩm. Chọn thêm để so sánh (Tối đa ${MAX_COMPARE_LIMIT}).`;
+                btnCompareNow.classList.add('d-none');
+            } else {
+                barText.textContent = "Nhấn so sánh ngay để xem chi tiết.";
+                btnCompareNow.classList.remove('d-none');
+            }
+        }
+
+        function clearCompareList() {
+            localStorage.removeItem('compareList');
+            updateCompareButtons();
+            updateCompareBar();
+        }
+
+        async function openCompareModal() {
+            const list = JSON.parse(localStorage.getItem('compareList') || '[]');
+            if (list.length < 2) return;
+
+            const modalEl = document.getElementById('compareModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            const loading = document.getElementById('compare-modal-loading');
+            const wrapper = document.getElementById('compare-table-wrapper');
+            
+            loading.classList.remove('d-none');
+            wrapper.classList.add('d-none');
+
+            try {
+                // Fetch all products in parallel
+                const fetchPromises = list.map(item => 
+                    fetch(`/api/products/${item.id}`)
+                    .then(async res => {
+                        if (!res.ok) {
+                            removeProductFromCompareList(item.id);
+                            throw new Error(`Sản phẩm "${item.name}" không còn tồn tại trên hệ thống.`);
+                        }
+                        return res.json();
+                    })
+                );
+
+                const productsData = await Promise.all(fetchPromises);
+                const colWidth = Math.floor(80 / productsData.length);
+
+                // Build Table Head
+                let headHtml = `
+                    <tr class="table-light">
+                        <th style="width: 20%;" class="text-start">Thông số</th>
+                `;
+                productsData.forEach(p => {
+                    headHtml += `<th style="width: ${colWidth}%;" class="fw-bold">${p.name}</th>`;
+                });
+                headHtml += `</tr>`;
+                document.getElementById('compare-thead').innerHTML = headHtml;
+
+                // Build Table Body
+                let bodyHtml = '';
+
+                // Row 1: Hình ảnh
+                bodyHtml += `<tr><td class="fw-semibold text-start">Hình ảnh</td>`;
+                productsData.forEach(p => {
+                    const imgTag = p.imageUrl
+                        ? `<img src="${p.imageUrl}" class="compare-img-lg img-fluid rounded border" />`
+                        : '<i class="bi bi-image text-muted" style="font-size: 2rem;"></i>';
+                    bodyHtml += `<td>${imgTag}</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 2: Giá bán
+                bodyHtml += `<tr><td class="fw-semibold text-start">Giá bán</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `<td class="text-danger fw-bold fs-6">${p.price.toLocaleString('vi-VN')} đ</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 3: Thương hiệu
+                bodyHtml += `<tr><td class="fw-semibold text-start">Thương hiệu</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `<td>${p.brand || 'Chưa cập nhật'}</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 4: Hệ điều hành
+                bodyHtml += `<tr><td class="fw-semibold text-start">Hệ điều hành</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `<td>${p.operatingSystem || 'Chưa cập nhật'}</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 5: RAM
+                bodyHtml += `<tr><td class="fw-semibold text-start">RAM</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `<td>${p.ram || 'Chưa cập nhật'}</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 6: Bộ nhớ trong
+                bodyHtml += `<tr><td class="fw-semibold text-start">Bộ nhớ trong</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `<td>${p.storage || 'Chưa cập nhật'}</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 7: Mô tả
+                bodyHtml += `<tr><td class="fw-semibold text-start">Mô tả sản phẩm</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `<td class="text-muted text-start" style="font-size:0.78rem;">${p.description || ''}</td>`;
+                });
+                bodyHtml += `</tr>`;
+
+                // Row 8: Hành động
+                bodyHtml += `<tr><td class="fw-semibold text-start">Hành động</td>`;
+                productsData.forEach(p => {
+                    bodyHtml += `
+                        <td>
+                            <button class="btn btn-primary btn-sm rounded-3 fw-semibold px-3" onclick="handleCompareAddToCart(${p.id}, '${p.name.replace(/'/g, "\\'")}')">
+                                <i class="bi bi-cart me-1"></i>Thêm vào giỏ
+                            </button>
+                        </td>
+                    `;
+                });
+                bodyHtml += `</tr>`;
+
+                document.getElementById('compare-tbody').innerHTML = bodyHtml;
+
+                loading.classList.add('d-none');
+                wrapper.classList.remove('d-none');
+            } catch (err) {
+                console.error(err);
+                alert(err.message || "Không thể tải dữ liệu so sánh sản phẩm.");
+                modal.hide();
+                updateCompareBar();
+                updateCompareButtons();
+            }
+        }
+
+        async function handleCompareAddToCart(productId, productName) {
+            try {
+                const response = await fetch('/api/cart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ productId: productId, quantity: 1 })
+                });
+
+                if (!response.ok) {
+                    const errRes = await response.json();
+                    throw new Error(errRes.message || 'Lỗi thêm vào giỏ hàng');
+                }
+
+                if (typeof showToast === 'function') {
+                    showToast(`Đã thêm "${productName}" vào giỏ hàng thành công!`);
+                } else {
+                    alert(`Đã thêm "${productName}" vào giỏ hàng.`);
+                }
+
+                if (typeof updateCartCountHeader === 'function') {
+                    updateCartCountHeader();
+                }
+            } catch (err) {
+                console.error(err);
+                alert(err.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng.');
+            }
+        }
+
+        // Initialize compare widget state on load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCompareBar();
+            setTimeout(updateCompareButtons, 300); // Small timeout to ensure page content renders
+        });
     </script>
+
+    <!-- Floating Compare Bar -->
+    <div id="compare-bar" class="position-fixed bottom-0 start-50 translate-middle-x mb-4 shadow-lg d-none p-2 px-3 align-items-center justify-content-between border" 
+         style="z-index: 1045; border-radius: 50px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); width: 90%; max-width: 580px;">
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-primary rounded-circle p-2 d-none d-sm-inline-flex"><i class="bi bi-arrow-left-right fs-6"></i></span>
+            <div>
+                <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.82rem;">So sánh sản phẩm</h6>
+                <small id="compare-bar-text" class="text-muted" style="font-size: 0.72rem;">Chọn tối đa 3 sản phẩm để so sánh.</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-3 ms-2">
+            <div id="compare-items-thumbs" class="d-flex gap-2">
+                <!-- Thumbs -->
+            </div>
+            <button id="btn-compare-now" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold d-none" style="font-size: 0.8rem; background-color:#0066cc;" onclick="openCompareModal()">So sánh ngay</button>
+            <button class="btn btn-link btn-sm text-decoration-none text-muted p-0" onclick="clearCompareList()"><i class="bi bi-x-circle-fill fs-5"></i></button>
+        </div>
+    </div>
+
+    <!-- Compare Modal -->
+    <div class="modal fade" id="compareModal" tabindex="-1" aria-labelledby="compareModalLabel" aria-hidden="true" style="z-index:1060;">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-light border-bottom-0 p-3 px-4">
+                    <h5 class="modal-title fw-bold text-dark" id="compareModalLabel"><i class="bi bi-arrow-left-right text-primary me-2"></i>So sánh thông số chi tiết</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 pt-2">
+                    <div id="compare-modal-loading" class="text-center py-5 d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mt-2 small">Đang tải dữ liệu so sánh...</p>
+                    </div>
+                    <div id="compare-table-wrapper" class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle mb-0 text-center compare-modal-table" style="font-size:0.88rem;">
+                            <thead id="compare-thead">
+                            </thead>
+                            <tbody id="compare-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -29,7 +29,11 @@ namespace ltweb_nhom3.Areas.Admin.Controllers
         // GET: Admin/Order/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+            var order = await _context.Orders
+                .Include(o => o.OrderDetails!)
+                    .ThenInclude(od => od.Product!)
+                        .ThenInclude(p => p.Category)
+                .FirstOrDefaultAsync(o => o.Id == id);
             if (order == null) return NotFound();
             return View(order);
         }

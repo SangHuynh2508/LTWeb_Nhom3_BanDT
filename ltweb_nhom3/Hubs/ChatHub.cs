@@ -89,5 +89,15 @@ namespace ltweb_nhom3.Hubs
             // Gửi cho toàn bộ SupportGroup để đồng bộ hóa giao diện giữa các nhân viên hỗ trợ
             await Clients.Group("SupportGroup").SendAsync("ReceiveMessage", customerId, senderId, senderEmail, messageText, chatMsg.Timestamp.ToString("o"), false);
         }
+
+        // Khách hàng gửi thông tin sản phẩm đang xem sang cho bộ phận CSKH
+        public async Task SendCurrentlyViewedProduct(int productId, string productName)
+        {
+            var senderId = _userManager.GetUserId(Context.User);
+            if (string.IsNullOrEmpty(senderId)) return;
+
+            // Gửi thông báo đến SupportGroup biết khách hàng này đang xem sản phẩm nào
+            await Clients.Group("SupportGroup").SendAsync("ReceiveProductView", senderId, productId, productName);
+        }
     }
 }

@@ -190,7 +190,7 @@ namespace ltweb_nhom3.Data
                         Name = "Sạc dự phòng Anker 10000mAh",
                         Price = 450000,
                         Description = "Sạc nhanh thông minh PowerIQ từ Anker, thiết kế nhỏ gọn tiện lợi mang theo bên mình, bảo vệ an toàn cho thiết bị của bạn.",
-                        ImageUrl = "https://images.unsplash.com/photo-1609592424085-f5b24474775d?auto=format&fit=crop&q=80&w=600",
+                        ImageUrl = "https://images.unsplash.com/photo-1625895197185-efcec01cffe0?auto=format&fit=crop&q=80&w=600",
                         CategoryId = accessoryCat.Id,
                         Brand = "Anker",
                         OperatingSystem = "N/A",
@@ -213,9 +213,22 @@ namespace ltweb_nhom3.Data
 
                 foreach (var prod in productsToSeed)
                 {
-                    if (!await context.Products.AnyAsync(p => p.Name == prod.Name))
+                    var existingProd = await context.Products.FirstOrDefaultAsync(p => p.Name == prod.Name);
+                    if (existingProd == null)
                     {
                         await context.Products.AddAsync(prod);
+                    }
+                    else
+                    {
+                        // Cập nhật thông tin hình ảnh và cấu hình mới nhất
+                        existingProd.ImageUrl = prod.ImageUrl;
+                        existingProd.Price = prod.Price;
+                        existingProd.Description = prod.Description;
+                        existingProd.Brand = prod.Brand;
+                        existingProd.OperatingSystem = prod.OperatingSystem;
+                        existingProd.RAM = prod.RAM;
+                        existingProd.Storage = prod.Storage;
+                        existingProd.CategoryId = prod.CategoryId;
                     }
                 }
                 await context.SaveChangesAsync();

@@ -71,6 +71,10 @@ namespace ltweb_nhom3.Controllers.Api
                 product.ImageUrl,
                 CategoryId = product.CategoryId,
                 CategoryName = product.Category?.Name,
+                product.Brand,
+                product.OperatingSystem,
+                product.RAM,
+                product.Storage,
                 Images = product.Images?.Select(img => img.Url)
             });
         }
